@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nomad Troubleshooting Guide</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1f2328;max-width:1100px;margin:0 auto;padding:24px}
+h1,h2,h3,h4{line-height:1.25}
+h2{border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-top:2em}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px;overflow-x:auto}
+pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid #e5e7eb;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f7f8fa}
+blockquote{border-left:4px solid #3b82d4;margin:1em 0;padding:2px 14px;color:#57606a;background:#f7f8fa}
+nav#TOC{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px 16px;margin-bottom:2em}
+nav#TOC ul{padding-left:18px}
+a{color:#3b82d4}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Nomad Troubleshooting Guide</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#hashicorp-nomad--troubleshooting-guide" id="toc-hashicorp-nomad--troubleshooting-guide">HashiCorp Nomad –
+Troubleshooting Guide</a>
+<ul>
+<li><a href="#table-of-contents" id="toc-table-of-contents">Table of
+Contents</a></li>
+<li><a href="#1-how-nomad-works-just-enough-to-troubleshoot" id="toc-1-how-nomad-works-just-enough-to-troubleshoot">1. How Nomad
+works (just enough to troubleshoot)</a>
+<ul>
+<li><a href="#11-components" id="toc-11-components">1.1
+Components</a></li>
+<li><a href="#12-default-ports" id="toc-12-default-ports">1.2 Default
+ports</a></li>
+<li><a href="#13-evaluation--allocation-lifecycle" id="toc-13-evaluation--allocation-lifecycle">1.3 Evaluation → allocation
+lifecycle</a></li>
+<li><a href="#14-raft-quorum-quick-reference" id="toc-14-raft-quorum-quick-reference">1.4 Raft quorum quick
+reference</a></li>
+<li><a href="#15-read-consistency-modes-affects-what-you-see-during-an-outage" id="toc-15-read-consistency-modes-affects-what-you-see-during-an-outage">1.5
+Read consistency modes (affects what you &quot;see&quot; during an
+outage)</a></li>
+</ul></li>
+<li><a href="#2-first-5-minutes--triage-flow" id="toc-2-first-5-minutes--triage-flow">2. First 5 minutes – triage
+flow</a>
+<ul>
+<li><a href="#21-the-10-commands-health-snapshot" id="toc-21-the-10-commands-health-snapshot">2.1 The &quot;10 commands&quot; health
+snapshot</a></li>
+<li><a href="#22-where-do-i-get-server-name-client-node-id-job-id-alloc-id-task-" id="toc-22-where-do-i-get-server-name-client-node-id-job-id-alloc-id-task-">2.2
+Where do I get <code>&lt;server-name&gt;</code>,
+<code>&lt;client-node-id&gt;</code>, <code>&lt;job-id&gt;</code>,
+<code>&lt;alloc-id&gt;</code>, <code>&lt;task&gt;</code> …?</a></li>
+</ul></li>
+<li><a href="#3-questions-to-ask-before-touching-anything" id="toc-3-questions-to-ask-before-touching-anything">3. Questions to ask
+before touching anything</a>
+<ul>
+<li><a href="#31-scope-and-timeline" id="toc-31-scope-and-timeline">3.1
+Scope and timeline</a></li>
+<li><a href="#32-environment" id="toc-32-environment">3.2
+Environment</a></li>
+<li><a href="#33-cluster-failure-specific" id="toc-33-cluster-failure-specific">3.3 Cluster-failure
+specific</a></li>
+<li><a href="#34-job--allocation-specific" id="toc-34-job--allocation-specific">3.4 Job / allocation
+specific</a></li>
+<li><a href="#35-client--node-specific" id="toc-35-client--node-specific">3.5 Client / node specific</a></li>
+</ul></li>
+<li><a href="#4-cli-environment--acl-permissions" id="toc-4-cli-environment--acl-permissions">4. CLI environment &amp; ACL
+permissions</a>
+<ul>
+<li><a href="#41-environment-variables-all-documented-on-every-command-page" id="toc-41-environment-variables-all-documented-on-every-command-page">4.1
+Environment variables (all documented on every command page)</a></li>
+<li><a href="#42-acl-capabilities-needed-for-troubleshooting-commands" id="toc-42-acl-capabilities-needed-for-troubleshooting-commands">4.2 ACL
+capabilities needed for troubleshooting commands</a></li>
+</ul></li>
+<li><a href="#5-where-to-find-logs-and-diagnostic-data" id="toc-5-where-to-find-logs-and-diagnostic-data">5. Where to find logs
+and diagnostic data</a>
+<ul>
+<li><a href="#51-map-of-log--data-sources" id="toc-51-map-of-log--data-sources">5.1 Map of log / data
+sources</a></li>
+<li><a href="#52-streaming-agent-logs-at-a-different-level--nomad-monitor" id="toc-52-streaming-agent-logs-at-a-different-level--nomad-monitor">5.2
+Streaming agent logs at a different level –
+<code>nomad monitor</code></a></li>
+<li><a href="#53-task-logs--nomad-alloc-logs" id="toc-53-task-logs--nomad-alloc-logs">5.3 Task logs –
+<code>nomad alloc logs</code></a></li>
+<li><a href="#54-event-stream-near-real-time-cluster-events" id="toc-54-event-stream-near-real-time-cluster-events">5.4 Event stream
+(near-real-time cluster events)</a></li>
+<li><a href="#55-metrics-access" id="toc-55-metrics-access">5.5 Metrics
+access</a></li>
+<li><a href="#56-debug-archive--nomad-operator-debug" id="toc-56-debug-archive--nomad-operator-debug">5.6 Debug archive –
+<code>nomad operator debug</code></a></li>
+<li><a href="#57-linux-host-tools-suggested-by-the-docs" id="toc-57-linux-host-tools-suggested-by-the-docs">5.7 Linux host tools
+suggested by the docs</a></li>
+</ul></li>
+<li><a href="#6-cluster-server-failures" id="toc-6-cluster-server-failures">6. Cluster (server) failures</a>
+<ul>
+<li><a href="#61-symptoms-of-a-server-sidecluster-problem" id="toc-61-symptoms-of-a-server-sidecluster-problem">6.1 Symptoms of a
+server-side/cluster problem</a></li>
+<li><a href="#62-no-leader--loss-of-quorum" id="toc-62-no-leader--loss-of-quorum">6.2 No leader / loss of
+quorum</a></li>
+<li><a href="#63-gossip--membership-problems" id="toc-63-gossip--membership-problems">6.3 Gossip / membership
+problems</a></li>
+<li><a href="#64-remove-a-failed--stale-server-quorum-still-available" id="toc-64-remove-a-failed--stale-server-quorum-still-available">6.4
+Remove a failed / stale server (quorum still available)</a></li>
+<li><a href="#65-outage-recovery-using-raftpeersjson-quorum-permanently-lost" id="toc-65-outage-recovery-using-raftpeersjson-quorum-permanently-lost">6.5
+Outage recovery using <code>raft/peers.json</code> (quorum permanently
+lost)</a></li>
+<li><a href="#66-slow-or-stalled-scheduling-leader-side" id="toc-66-slow-or-stalled-scheduling-leader-side">6.6 Slow or stalled
+scheduling (leader-side)</a></li>
+<li><a href="#67-slow-raft-elections-replication-fsm" id="toc-67-slow-raft-elections-replication-fsm">6.7 Slow Raft
+(elections, replication, FSM)</a></li>
+<li><a href="#68-server-resource-exhaustion" id="toc-68-server-resource-exhaustion">6.8 Server resource
+exhaustion</a></li>
+<li><a href="#69-federation--multi-region" id="toc-69-federation--multi-region">6.9 Federation /
+multi-region</a></li>
+<li><a href="#610-backup-before-risky-operations" id="toc-610-backup-before-risky-operations">6.10 Backup before risky
+operations</a></li>
+</ul></li>
+<li><a href="#7-client-node-failures" id="toc-7-client-node-failures">7.
+Client node failures</a>
+<ul>
+<li><a href="#71-node-shows-down--disconnected" id="toc-71-node-shows-down--disconnected">7.1 Node shows
+<code>down</code> / <code>disconnected</code></a></li>
+<li><a href="#72-node-ready-but-ineligible-or-draining" id="toc-72-node-ready-but-ineligible-or-draining">7.2 Node
+<code>ready</code> but <code>ineligible</code> or
+<code>draining</code></a></li>
+<li><a href="#73-task-driver-unhealthy--not-detected" id="toc-73-task-driver-unhealthy--not-detected">7.3 Task driver
+unhealthy / not detected</a></li>
+<li><a href="#74-resource-pressure-on-a-client" id="toc-74-resource-pressure-on-a-client">7.4 Resource pressure on a
+client</a></li>
+<li><a href="#75-client-side-garbage-collection--disk" id="toc-75-client-side-garbage-collection--disk">7.5 Client-side garbage
+collection / disk</a></li>
+</ul></li>
+<li><a href="#8-job-and-evaluation-issues" id="toc-8-job-and-evaluation-issues">8. Job and evaluation issues</a>
+<ul>
+<li><a href="#81-mental-model" id="toc-81-mental-model">8.1 Mental
+model</a></li>
+<li><a href="#82-always-dry-run-first" id="toc-82-always-dry-run-first">8.2 Always dry-run first</a></li>
+<li><a href="#83-job-stuck-pending--allocations-queued--failed-to-place" id="toc-83-job-stuck-pending--allocations-queued--failed-to-place">8.3
+Job stuck <code>pending</code> / allocations <code>queued</code> /
+&quot;failed to place&quot;</a></li>
+<li><a href="#84-job-runs-but-changes-dont-take-effect" id="toc-84-job-runs-but-changes-dont-take-effect">8.4 Job runs but
+changes don&#39;t take effect</a></li>
+<li><a href="#85-force-a-new-evaluation" id="toc-85-force-a-new-evaluation">8.5 Force a new evaluation</a></li>
+<li><a href="#86-roll-back" id="toc-86-roll-back">8.6 Roll back</a></li>
+<li><a href="#87-batch--periodic--parameterized" id="toc-87-batch--periodic--parameterized">8.7 Batch / periodic /
+parameterized</a></li>
+<li><a href="#88-job-spec-blocks-that-change-failure-behaviour" id="toc-88-job-spec-blocks-that-change-failure-behaviour">8.8 Job spec
+blocks that change failure behaviour</a></li>
+</ul></li>
+<li><a href="#9-allocation-and-task-issues" id="toc-9-allocation-and-task-issues">9. Allocation and task issues</a>
+<ul>
+<li><a href="#91-allocation-status-fields" id="toc-91-allocation-status-fields">9.1 Allocation status
+fields</a></li>
+<li><a href="#92-standard-investigation-sequence" id="toc-92-standard-investigation-sequence">9.2 Standard investigation
+sequence</a></li>
+<li><a href="#93-reading-task-events-recent-events" id="toc-93-reading-task-events-recent-events">9.3 Reading task events
+(Recent Events)</a></li>
+<li><a href="#94-restart-vs-reschedule-vs-migrate-vs-replace" id="toc-94-restart-vs-reschedule-vs-migrate-vs-replace">9.4 Restart vs
+reschedule vs migrate vs replace</a></li>
+<li><a href="#95-allocation-stuck-pending--starting" id="toc-95-allocation-stuck-pending--starting">9.5 Allocation stuck
+<code>pending</code> / <code>starting</code></a></li>
+<li><a href="#96-allocation-failed-repeatedly-crash-loop" id="toc-96-allocation-failed-repeatedly-crash-loop">9.6 Allocation
+<code>failed</code> repeatedly (crash loop)</a></li>
+<li><a href="#97-allocation-lost--unknown" id="toc-97-allocation-lost--unknown">9.7 Allocation <code>lost</code> /
+<code>unknown</code></a></li>
+<li><a href="#98-preempted-allocations" id="toc-98-preempted-allocations">9.8 Preempted allocations</a></li>
+<li><a href="#99-debugging-inside-a-task" id="toc-99-debugging-inside-a-task">9.9 Debugging inside a task</a></li>
+<li><a href="#910-alloc-cannot-be-inspected-because-the-node-is-gone" id="toc-910-alloc-cannot-be-inspected-because-the-node-is-gone">9.10
+Alloc cannot be inspected because the node is gone</a></li>
+</ul></li>
+<li><a href="#10-deployment-rolling-update--canary-issues" id="toc-10-deployment-rolling-update--canary-issues">10. Deployment
+(rolling update / canary) issues</a></li>
+<li><a href="#11-what-to-check-in-the-nomad-ui" id="toc-11-what-to-check-in-the-nomad-ui">11. What to check in the Nomad
+UI</a>
+<ul>
+<li><a href="#111-jobs--job-detail" id="toc-111-jobs--job-detail">11.1
+Jobs → Job detail</a></li>
+<li><a href="#112-allocation-page" id="toc-112-allocation-page">11.2
+Allocation page</a></li>
+<li><a href="#113-clients-nodes" id="toc-113-clients-nodes">11.3 Clients
+(nodes)</a></li>
+<li><a href="#114-servers" id="toc-114-servers">11.4 Servers</a></li>
+<li><a href="#115-ui-shortcut-from-the-cli" id="toc-115-ui-shortcut-from-the-cli">11.5 UI shortcut from the
+CLI</a></li>
+<li><a href="#116-acls-in-the-ui" id="toc-116-acls-in-the-ui">11.6 ACLs
+in the UI</a></li>
+</ul></li>
+<li><a href="#12-metrics-to-watch" id="toc-12-metrics-to-watch">12.
+Metrics to watch</a></li>
+<li><a href="#13-symptom--likely-cause-lookup-table" id="toc-13-symptom--likely-cause-lookup-table">13. Symptom → likely
+cause lookup table</a></li>
+<li><a href="#14-collecting-a-support-bundle" id="toc-14-collecting-a-support-bundle">14. Collecting a support
+bundle</a>
+<ul>
+<li><a href="#141-nomad-operator-debug" id="toc-141-nomad-operator-debug">14.1
+<code>nomad operator debug</code></a></li>
+<li><a href="#142-also-gather-manually" id="toc-142-also-gather-manually">14.2 Also gather manually</a></li>
+<li><a href="#143-raising-log-verbosity-safely" id="toc-143-raising-log-verbosity-safely">14.3 Raising log verbosity
+safely</a></li>
+</ul></li>
+<li><a href="#15-dos-and-donts" id="toc-15-dos-and-donts">15. Do&#39;s and
+Don&#39;ts</a></li>
+<li><a href="#16-sources" id="toc-16-sources">16. Sources</a>
+<ul>
+<li><a href="#items-that-need-version-specific-validation-" id="toc-items-that-need-version-specific-validation-">Items that need
+version-specific validation (⚠)</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="hashicorp-nomad--troubleshooting-guide">HashiCorp Nomad –
+Troubleshooting Guide</h1>
+<blockquote>
+<p><strong>Scope:</strong> Cluster failures, client/node problems, job
+problems, evaluation/scheduling problems and allocation/task problems.
+<strong>Source policy:</strong> Everything below is derived from the
+official HashiCorp Nomad documentation at
+<code>developer.hashicorp.com/nomad</code>. See <a href="#16-sources">Section 16 – Sources</a> for the exact pages used.
+<strong>Convention:</strong> Items marked <strong>⚠ (not
+verified)</strong> are common field practice that was <em>not</em>
+confirmed on a page I fetched. Validate them against the docs for your
+Nomad version before acting. <strong>Companion file:</strong> <a href="./Nomad_Troubleshooting_Cheatsheet.md"><code>Nomad_Troubleshooting_Cheatsheet.md</code></a>
+– a one-page command quick reference.</p>
+</blockquote>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#1-how-nomad-works-just-enough-to-troubleshoot">How Nomad
+works (just enough to troubleshoot)</a></li>
+<li><a href="#2-first-5-minutes--triage-flow">First 5 minutes – triage
+flow</a></li>
+<li><a href="#3-questions-to-ask-before-touching-anything">Questions to
+ask before touching anything</a></li>
+<li><a href="#4-cli-environment--acl-permissions">CLI environment &amp;
+ACL permissions</a></li>
+<li><a href="#5-where-to-find-logs-and-diagnostic-data">Where to find
+logs and diagnostic data</a></li>
+<li><a href="#6-cluster-server-failures">Cluster (server)
+failures</a></li>
+<li><a href="#7-client-node-failures">Client node failures</a></li>
+<li><a href="#8-job-and-evaluation-issues">Job and evaluation
+issues</a></li>
+<li><a href="#9-allocation-and-task-issues">Allocation and task
+issues</a></li>
+<li><a href="#10-deployment-rolling-update--canary-issues">Deployment
+(rolling update / canary) issues</a></li>
+<li><a href="#11-what-to-check-in-the-nomad-ui">What to check in the
+Nomad UI</a></li>
+<li><a href="#12-metrics-to-watch">Metrics to watch</a></li>
+<li><a href="#13-symptom--likely-cause-lookup-table">Symptom → likely
+cause lookup table</a></li>
+<li><a href="#14-collecting-a-support-bundle">Collecting a support
+bundle</a></li>
+<li><a href="#15-dos-and-donts">Do&#39;s and Don&#39;ts</a></li>
+<li><a href="#16-sources">Sources</a></li>
+</ol>
+<hr />
+<h2 id="1-how-nomad-works-just-enough-to-troubleshoot">1. How Nomad
+works (just enough to troubleshoot)</h2>
+<h3 id="11-components">1.1 Components</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+<th>Why it matters when troubleshooting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Server agent</strong></td>
+<td>Holds cluster state, runs Raft consensus, runs the scheduler
+workers, elects a leader</td>
+<td>Cluster-wide failures (no leader, no scheduling) originate here</td>
+</tr>
+<tr>
+<td><strong>Client agent</strong></td>
+<td>Runs on each worker node, fingerprints the host, runs tasks via task
+drivers, sends heartbeats</td>
+<td>Node/driver/allocation failures originate here</td>
+</tr>
+<tr>
+<td><strong>Job</strong></td>
+<td>Declarative <em>desired state</em> submitted by a user</td>
+<td>Wrong spec → placement or task failures</td>
+</tr>
+<tr>
+<td><strong>Evaluation (eval)</strong></td>
+<td>Created whenever desired <em>or</em> emergent state changes;
+triggers the scheduler</td>
+<td>&quot;Why was nothing placed?&quot; is answered in the eval</td>
+</tr>
+<tr>
+<td><strong>Allocation (alloc)</strong></td>
+<td>Mapping of a task group to a specific client node</td>
+<td>&quot;Why did my task die/not start?&quot; is answered in the alloc</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>Tracks a rolling update / canary rollout</td>
+<td>Stuck/failed rollouts</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-default-ports">1.2 Default ports</h3>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>4646</code></td>
+<td>HTTP API / UI</td>
+</tr>
+<tr>
+<td><code>4647</code></td>
+<td>RPC (client↔︎server, server↔︎server, Raft)</td>
+</tr>
+<tr>
+<td><code>4648</code></td>
+<td>Serf gossip (TCP + UDP) – servers only</td>
+</tr>
+</tbody>
+</table>
+<p>These come from the agent API/config reference
+(<code>Ports: HTTP 4646, RPC 4647, Serf 4648</code>). Firewalls blocking
+any of these cause very different symptoms (see <a href="#63-gossip--membership-problems">§6.3</a> and <a href="#71-node-shows-down--disconnected">§7.1</a>).</p>
+<h3 id="13-evaluation--allocation-lifecycle">1.3 Evaluation → allocation
+lifecycle</h3>
+<pre class="mermaid"><code>flowchart LR
+    A[Event: job register,&lt;br/&gt;node change, alloc failure] --&gt; B[Evaluation created&lt;br/&gt;status = pending]
+    B --&gt; C[Eval Broker&lt;br/&gt;on LEADER]
+    C --&gt; D[Scheduler worker&lt;br/&gt;dequeues eval]
+    D --&gt; E{Feasibility check&lt;br/&gt;filter nodes}
+    E --&gt; F[Ranking&lt;br/&gt;bin-pack + affinities]
+    F --&gt; G[Plan submitted&lt;br/&gt;to leader Plan Queue]
+    G --&gt; H{Plan applier&lt;br/&gt;accepts?}
+    H -- yes --&gt; I[Allocations created via Raft]
+    H -- partial/no --&gt; D
+    I --&gt; J[Client pulls alloc&lt;br/&gt;and starts tasks]</code></pre>
+<p>Key facts from the official scheduling documentation:</p>
+<ul>
+<li>There is a <strong>single evaluation broker, on the leader</strong>.
+No leader → no scheduling.</li>
+<li>Scheduler workers default to <strong>one per CPU core</strong>.</li>
+<li><strong>Feasibility</strong> removes nodes in wrong datacenters/node
+pools, unhealthy nodes, nodes <strong>missing required drivers</strong>,
+and nodes <strong>failing constraints</strong>.</li>
+<li><strong>Ranking</strong> is bin-packing plus affinity/anti-affinity;
+Nomad automatically applies a <strong>job anti-affinity</strong> so
+instances of a task group are spread.</li>
+<li>Schedulers are <em>optimistically concurrent</em>; the leader&#39;s plan
+applier can <strong>partially or fully reject</strong> a plan.</li>
+</ul>
+<h3 id="14-raft-quorum-quick-reference">1.4 Raft quorum quick
+reference</h3>
+<p>Quorum = <code>⌊n/2⌋ + 1</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Servers</th>
+<th>Quorum</th>
+<th>Failures tolerated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0 (never recommended – data loss on failure)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Run <strong>3 or 5</strong> servers per region. A 2-server cluster
+has quorum 2, so <em>either</em> failure makes it unavailable.</p>
+<h3 id="15-read-consistency-modes-affects-what-you-see-during-an-outage">1.5
+Read consistency modes (affects what you &quot;see&quot; during an outage)</h3>
+<ul>
+<li><code>default</code> – served by the leader using leader lease
+(fast, rarely stale).</li>
+<li><code>stale</code> – <em>any</em> server can answer; may be stale
+(usually within ~50 ms) but <strong>works without a leader</strong>.
+This is why several diagnostic commands have a <code>-stale</code>
+flag.</li>
+</ul>
+<hr />
+<h2 id="2-first-5-minutes--triage-flow">2. First 5 minutes – triage
+flow</h2>
+<pre class="mermaid"><code>flowchart TD
+    S([Problem reported]) --&gt; Q1{Can the CLI/UI&lt;br/&gt;reach Nomad at all?}
+    Q1 -- No --&gt; N1[Check agent process, bind/advertise address,&lt;br/&gt;TLS, firewall 4646.&lt;br/&gt;Section 6.1 and 4]
+    Q1 -- Yes --&gt; Q2{nomad server members&lt;br/&gt;and operator raft list-peers&lt;br/&gt;show a leader?}
+    Q2 -- No leader --&gt; C1[CLUSTER failure&lt;br/&gt;Section 6]
+    Q2 -- Leader OK --&gt; Q3{nomad node status:&lt;br/&gt;nodes ready/eligible?}
+    Q3 -- Nodes down/ineligible --&gt; C2[CLIENT failure&lt;br/&gt;Section 7]
+    Q3 -- Nodes OK --&gt; Q4{nomad job status JOB:&lt;br/&gt;pending / queued / failed?}
+    Q4 -- Queued or placement failures --&gt; C3[JOB / EVAL issue&lt;br/&gt;Section 8]
+    Q4 -- Allocs failed or restarting --&gt; C4[ALLOC / TASK issue&lt;br/&gt;Section 9]
+    Q4 -- Deployment stuck --&gt; C5[DEPLOYMENT issue&lt;br/&gt;Section 10]</code></pre>
+<h3 id="21-the-10-commands-health-snapshot">2.1 The &quot;10 commands&quot; health
+snapshot</h3>
+<p>Run these in order; they take under a minute and localise ~90 % of
+problems.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members                       <span class="co"># Are all servers alive? Which is Leader?</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator raft list-peers             <span class="co"># Raft view: leader + voters</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator autopilot health            <span class="co"># Healthy? FailureTolerance? per-server LastContact</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> agent-info                           <span class="co"># raft.state, last_contact, num_peers, runtime</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status                          <span class="co"># Status, Eligibility, Drain per client</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status                           <span class="co"># List jobs and status</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval list <span class="at">-status</span> blocked            <span class="co"># Blocked evals = capacity/constraint problems</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="op">&lt;</span>job<span class="op">&gt;</span>                     <span class="co"># Summary table, latest deployment, allocations</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>              <span class="co"># Task events = the single best clue</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-stderr</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span> <span class="co"># What the application itself said</span></span></code></pre></div>
+<blockquote>
+<p>If the cluster has <strong>no leader</strong>, add
+<code>-stale</code> where supported
+(<code>operator raft list-peers -stale</code>,
+<code>operator snapshot save -stale</code>,
+<code>operator debug -stale</code>) to read from a non-leader
+server.</p>
+</blockquote>
+<h3 id="22-where-do-i-get-server-name-client-node-id-job-id-alloc-id-task-">2.2
+Where do I get <code>&lt;server-name&gt;</code>,
+<code>&lt;client-node-id&gt;</code>, <code>&lt;job-id&gt;</code>,
+<code>&lt;alloc-id&gt;</code>, <code>&lt;task&gt;</code> …?</h3>
+<p>Almost every command in this guide takes an identifier. You never
+have to guess them – each one is listed by a &quot;parent&quot; command. The usual
+discovery chain is:</p>
+<pre><code> nomad server members ──► &lt;server-name&gt;                       (servers)
+ nomad node status    ──► &lt;client-node-id&gt;, &lt;node-name&gt;       (clients)
+ nomad job status     ──► &lt;job-id&gt;
+ nomad job allocs &lt;job-id&gt; / nomad job status &lt;job-id&gt; ──► &lt;alloc-id&gt;, &lt;eval-id&gt;, &lt;dep-id&gt;, &lt;client-node-id&gt;
+ nomad alloc status &lt;alloc-id&gt; ──► &lt;task&gt; names, Eval ID, Node ID, Deployment ID</code></pre>
+<blockquote>
+<p><strong>Prefixes are accepted.</strong> <code>alloc status</code>,
+<code>node status</code>, <code>job status</code>,
+<code>eval status</code> and similar commands accept an ID
+<strong>prefix</strong> (the short 8-character IDs shown in tables). If
+the prefix matches exactly one object, its details are shown; if it
+matches several, you get a list of matches instead. Add
+<code>-verbose</code> to any list command to see <strong>full-length
+UUIDs</strong>.</p>
+<p><strong>Namespace / region matter.</strong> Jobs, allocations,
+evaluations and deployments are namespace-scoped. If an ID you
+<em>know</em> exists is not found, check <code>NOMAD_NAMESPACE</code> /
+<code>-namespace</code> (use <code>&#39;*&#39;</code> for all namespaces you are
+authorised for, where the command supports it) and
+<code>NOMAD_REGION</code> / <code>-region</code>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>What it is</th>
+<th>How to get it</th>
+<th>Notes / ACL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>&lt;server-name&gt;</code></strong></td>
+<td>Name of a <strong>server</strong> agent, as known to gossip, usually
+<code>&lt;hostname&gt;.&lt;region&gt;</code> (e.g.
+<code>server-1.global</code>)</td>
+<td><code>nomad server members</code> → <strong>Name</strong> column.
+The <strong>Leader</strong> column shows which server is the leader.
+<code>nomad server members -verbose</code> adds the raw tags (including
+the server&#39;s <code>id=</code> UUID, <code>rpc_addr</code>,
+<code>raft_vsn</code>, <code>build</code>, <code>dc</code>,
+<code>region</code>).</td>
+<td>Used by <code>nomad monitor -server-id=&lt;server-name&gt;</code>
+(also accepts the special value <code>leader</code>),
+<code>nomad operator debug -server-id</code>, and
+<code>nomad server force-leave &lt;node-name&gt;</code>. Needs
+<code>node:read</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;node-name&gt;</code></strong> (server, for
+<code>force-leave</code>)</td>
+<td>Same as the server <strong>Name</strong> above</td>
+<td><code>nomad server members</code> → <strong>Name</strong></td>
+<td><code>force-leave</code> expects the member name exactly as
+listed.</td>
+</tr>
+<tr>
+<td><strong>Raft peer address / ID</strong></td>
+<td>The server&#39;s <code>IP:port</code> (RPC port 4647) used by Raft</td>
+<td><code>nomad operator raft list-peers</code> → <strong>Node</strong>,
+<strong>ID</strong>, <strong>Address</strong>, <strong>State</strong>
+(leader/follower), <strong>Voter</strong>. If the cluster has no leader
+add <code>-stale</code> to read from a non-leader server.</td>
+<td>The docs say <strong>ID</strong> is currently the same as
+<strong>Address</strong> but &quot;may be upgraded to a GUID in a future
+version&quot;. A server&#39;s node ID is also in its logs at startup and in
+<code>&lt;data_dir&gt;/node-id</code> (see 6.5). Needs a
+<strong>management</strong> token.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;client-node-id&gt;</code></strong> (a.k.a.
+<code>&lt;node-id&gt;</code>)</td>
+<td>UUID of a <strong>client</strong> node</td>
+<td><code>nomad node status</code> → <strong>ID</strong> column (8-char
+short form). <code>nomad node status -verbose</code> → full UUID plus
+Address and Version. <code>nomad node status -quiet</code> → only full
+IDs, one per line. On the client itself:
+<code>nomad node status -self</code>. <code>nomad node status -os</code>
+adds the OS column.</td>
+<td>Used by <code>nomad monitor -node-id</code>,
+<code>nomad operator debug -node-id</code>, <code>node drain</code>,
+<code>node eligibility</code>, event-stream topic
+<code>Node:&lt;id&gt;</code>. Needs <code>node:read</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;node-name&gt;</code></strong> (client)</td>
+<td>Client&#39;s <strong>Name</strong></td>
+<td><code>nomad node status</code> → <strong>Name</strong> column</td>
+<td>Handy for matching with host names/inventory; most commands want the
+ID, not the name.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;job-id&gt;</code></strong> (a.k.a.
+<code>&lt;job&gt;</code>, <code>&lt;job-name&gt;</code>)</td>
+<td>Job ID (usually equals the <code>job &quot;name&quot;</code> in the
+jobspec)</td>
+<td><code>nomad job status</code> → <strong>ID</strong> column (lists
+jobs in the current namespace, with Type, Priority, Status, Submit
+Date). Periodic children appear as
+<code>&lt;parent&gt;/periodic-&lt;timestamp&gt;</code>; dispatched jobs
+as <code>&lt;parent&gt;/dispatch-&lt;timestamp&gt;-&lt;id&gt;</code>.
+From a known alloc: <code>nomad alloc status &lt;alloc-id&gt;</code> →
+<strong>Job ID</strong>.</td>
+<td>Needs <code>read-job</code>; using a <strong>prefix</strong> also
+needs <code>list-jobs</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;alloc-id&gt;</code></strong></td>
+<td>UUID of one <strong>allocation</strong> (one instance of a task
+group on a node)</td>
+<td><strong>Any of:</strong>
+<code>nomad job status &lt;job-id&gt;</code> → <em>Allocations</em>
+table • <code>nomad job allocs &lt;job-id&gt;</code> (add
+<code>-all</code> to include allocs from older job versions,
+<code>-verbose</code> for Eval ID / Node Name) •
+<code>nomad node status &lt;client-node-id&gt;</code> →
+<em>Allocations</em> table (all allocs on that node) •
+<code>nomad eval status &lt;eval-id&gt;</code> → <em>Placed
+Allocations</em></td>
+<td>Needs <code>read-job</code> + <code>list-jobs</code> for
+<code>alloc status</code>. A job in
+<code>dead</code>/<code>failed</code> state still shows old allocs with
+<code>-all</code> / <code>-verbose</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;task&gt;</code></strong></td>
+<td>Name of a <strong>task</strong> inside the allocation (the
+<code>task &quot;name&quot;</code> block)</td>
+<td><code>nomad alloc status &lt;alloc-id&gt;</code> → <em>Tasks</em>
+table (Name / State / Last Event) and the
+<code>Task &quot;&lt;name&gt;&quot; is &quot;…&quot;</code> headings • or read it from the
+jobspec (<code>nomad job inspect &lt;job-id&gt;</code>)</td>
+<td>If the allocation has only <strong>one</strong> task you may omit it
+(<code>nomad alloc logs &lt;alloc-id&gt;</code>). The <code>-task</code>
+flag, if given, overrides the positional argument. With
+<code>-job</code> and several groups, also pass
+<code>-group &lt;group-name&gt;</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;group-name&gt;</code></strong></td>
+<td>Task group name</td>
+<td><code>nomad job status &lt;job-id&gt;</code> → <em>Summary</em>
+table (Task Group column) or <em>Allocations</em> table</td>
+<td>Used by <code>alloc logs -group</code> when a random allocation is
+picked with <code>-job</code>.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;eval-id&gt;</code></strong></td>
+<td>Evaluation (one scheduling decision)</td>
+<td><code>nomad eval list -job &lt;job-id&gt;</code> (filter with
+<code>-status &lt;status&gt;</code>, e.g. <code>blocked</code> or
+<code>complete</code>) •
+<code>nomad job status -evals &lt;job-id&gt;</code> •
+<code>nomad alloc status &lt;alloc-id&gt;</code> → <strong>Eval
+ID</strong></td>
+<td>Needs <code>read-job</code>. <code>eval status -monitor</code>
+follows an eval to a terminal state (exit code 2 = placement
+problems).</td>
+</tr>
+<tr>
+<td><strong><code>&lt;dep-id&gt;</code></strong></td>
+<td>Deployment (rolling update/canary)</td>
+<td><code>nomad deployment list</code> → <strong>ID</strong> (with Job
+ID, Job Version, Status) • <code>nomad job status &lt;job-id&gt;</code>
+→ <em>Latest Deployment</em> → <strong>ID</strong> •
+<code>nomad alloc status &lt;alloc-id&gt;</code> → <strong>Deployment
+ID</strong></td>
+<td>Needs <code>read-job</code>.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="quick-recipes">Quick recipes</h4>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Servers: names + who is leader</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members <span class="at">-t</span> <span class="st">&#39;{{range .}}{{printf &quot;%s: %s\n&quot; .Name .Status }}{{end}}&#39;</span>   <span class="co"># name: status per line</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Clients: IDs only, or full table with full UUIDs</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-quiet</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-verbose</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-self</span>                       <span class="co"># run ON a client host</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Which jobs exist? (add -namespace &#39;*&#39; for all namespaces you may see)</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Which allocations belong to a job - and on which node?</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job allocs <span class="at">-verbose</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span>            <span class="co"># full IDs + Node ID + Node Name + Eval ID</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job allocs <span class="at">-all</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span>                <span class="co"># include older versions / dead allocs</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Only the allocation IDs of a given state (Go template; ClientStatus is the field name)</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job allocs <span class="at">-t</span> <span class="st">&#39;{{ range . }}{{ if eq .ClientStatus &quot;running&quot; }}{{ println .ID }}{{ end }}{{ end }}&#39;</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job allocs <span class="at">-t</span> <span class="st">&#39;{{ range . }}{{ if eq .ClientStatus &quot;failed&quot;  }}{{ println .ID }}{{ end }}{{ end }}&#39;</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Everything running on one client node</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="op">&lt;</span>client-node-id<span class="op">&gt;</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Task names + node of an allocation</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>                 <span class="co"># Tasks table, Node ID, Eval ID, Deployment ID</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="at">-json</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>           <span class="co"># machine-readable (all fields)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 8. Evaluations and deployments for a job</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval list <span class="at">-job</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="at">-evals</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment list</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="co"># 9. Open the same object in the web UI from the CLI</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="at">-ui</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-ui</span> <span class="op">&lt;</span>client-node-id<span class="op">&gt;</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="at">-ui</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval status <span class="at">-ui</span> <span class="op">&lt;</span>eval-id<span class="op">&gt;</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members <span class="at">-ui</span></span></code></pre></div>
+<h4 id="worked-example--from-my-app-is-broken-to-its-logs">Worked
+example – from &quot;my app is broken&quot; to its logs</h4>
+<pre class="text"><code>$ nomad job status                         # 1. find the job id          -&gt; &quot;web&quot;
+$ nomad job status web                     # 2. read Summary + Allocations -&gt; failed alloc 3f2a91c7 on node 5ed166e8
+$ nomad alloc status 3f2a91c7              # 3. read Tasks table           -&gt; task &quot;nginx&quot;, Last Event &quot;Driver Failure&quot;
+$ nomad alloc logs -stderr 3f2a91c7 nginx  # 4. application stderr
+$ nomad node status 5ed166e8               # 5. is the node/driver healthy? (Drivers + Node Events)
+$ nomad monitor -node-id 5ed166e8 -log-level=DEBUG   # 6. client agent log for that node</code></pre>
+<blockquote>
+<p><strong>Reading the status columns:</strong> in allocation lists,
+<strong>Desired</strong> (<code>run</code>/<code>stop</code>) is what
+the scheduler wants; <strong>Status / Client Status</strong>
+(<code>pending</code>, <code>running</code>, <code>complete</code>,
+<code>failed</code>, <code>lost</code>) is what actually happened on the
+client. A mismatch (e.g. Desired=<code>run</code>,
+Status=<code>failed</code>) is the usual starting point for
+investigation. Job-level CLI status is only <code>running</code> or
+<code>dead</code>; the UI shows richer labels (<code>Healthy</code>,
+<code>Degraded</code>, <code>Deploying</code>, <code>Failed</code>,
+<code>Complete</code>, <code>Stopped</code>, …).</p>
+</blockquote>
+<blockquote>
+<p><strong>ACL reminder:</strong> if a discovery command returns
+<em>Permission denied</em> or an empty list, your token probably lacks
+<code>node:read</code>, <code>read-job</code>/<code>list-jobs</code> or
+<code>read-logs</code> for that namespace – see <a href="#42-acl-capabilities-needed-for-troubleshooting-commands">Section
+4.2</a>.</p>
+</blockquote>
+<hr />
+<h2 id="3-questions-to-ask-before-touching-anything">3. Questions to ask
+before touching anything</h2>
+<p>Good troubleshooting starts with facts. Collect these and paste them
+into the ticket.</p>
+<h3 id="31-scope-and-timeline">3.1 Scope and timeline</h3>
+<ul>
+<li>What exactly is failing – the <strong>whole cluster</strong>, one
+<strong>node</strong>, one <strong>job</strong>, one
+<strong>allocation</strong>, or the <strong>UI/CLI/API</strong>
+only?</li>
+<li><strong>When</strong> did it start (exact timestamp + timezone)? Is
+it <strong>constant</strong> or <strong>intermittent</strong>?</li>
+<li>What <strong>changed</strong> just before: Nomad upgrade, config
+change, certificate rotation, OS patching, network/firewall change, new
+job version, new node pool, Consul/Vault change, cloud instance
+resize?</li>
+<li>Has it <strong>ever worked</strong>? Does it work in another
+namespace/region/node?</li>
+<li>Blast radius: how many jobs / nodes / users are affected?</li>
+</ul>
+<h3 id="32-environment">3.2 Environment</h3>
+<ul>
+<li><strong>Nomad version</strong> on every server and client
+(<code>nomad version</code>, <code>nomad node status -verbose</code>
+shows version). Are versions <strong>mixed</strong>?</li>
+<li>Number of <strong>servers</strong> per region;
+<strong>regions/federation</strong> in use? <strong>Autopilot</strong>
+enabled?</li>
+<li><strong>Raft protocol version</strong> and <strong>Raft log
+store</strong> backend (<code>boltdb</code> or <code>wal</code>) –
+visible via <code>nomad agent-info</code> / agent config.</li>
+<li><strong>OS and kernel</strong>, cloud/on-prem, instance types, disk
+type (IOPS), network topology between servers.</li>
+<li>Are servers and clients on <strong>separate hosts</strong>? (Docs
+strongly recommend not running a node as both.)</li>
+<li>Are <strong>ACLs</strong>, <strong>TLS (mTLS)</strong>,
+<strong>gossip encryption</strong>, <strong>namespaces</strong>,
+<strong>node pools</strong>, <strong>quotas</strong>,
+<strong>Sentinel</strong> policies enabled?</li>
+<li>External integrations: <strong>Consul</strong> (service registration
+/ <code>connect</code>), <strong>Vault</strong> (secrets/templates),
+<strong>CSI / host volumes</strong>, <strong>CNI</strong>.</li>
+<li>Task drivers in use: <code>docker</code>, <code>exec</code>,
+<code>raw_exec</code>, <code>java</code>, <code>qemu</code>, other
+plugins.</li>
+</ul>
+<h3 id="33-cluster-failure-specific">3.3 Cluster-failure specific</h3>
+<ul>
+<li><code>nomad server members</code> output – any
+<code>failed</code>/<code>left</code>? Which server is
+<code>Leader</code>?</li>
+<li>Was a server <strong>replaced/rebuilt</strong>? Did it keep the
+<strong>same IP</strong>? (Docs: rebuilt servers should reuse the failed
+server&#39;s IP to rejoin cleanly.)</li>
+<li>Did a <strong>majority</strong> of servers go down together (AZ
+outage, reboot wave, disk full)?</li>
+<li>Is there a recent <code>peers.json</code>? Any
+<strong>automation</strong> that could be writing it?</li>
+<li>Disk usage and IOPS on the servers&#39; <code>data_dir</code>?
+Memory/CPU pressure? Clock skew between servers?</li>
+<li>Any log lines containing: <code>no cluster leader</code>,
+<code>plan for node rejected</code>,
+<code>attempting to apply large raft entry</code>,
+<code>heartbeat</code>, <code>permission denied</code>,
+<code>x509</code>.</li>
+</ul>
+<h3 id="34-job--allocation-specific">3.4 Job / allocation specific</h3>
+<ul>
+<li>Job ID, <strong>namespace</strong>, <strong>region</strong>, job
+<strong>type</strong> (service / batch / system / sysbatch), job
+<strong>version</strong>.</li>
+<li>Output of <code>nomad job status &lt;job&gt;</code>,
+<code>nomad eval status &lt;eval&gt;</code>,
+<code>nomad alloc status -verbose &lt;alloc&gt;</code>.</li>
+<li>Does <code>nomad job plan &lt;file&gt;</code> report <strong>&quot;Failed
+to place all allocations&quot;</strong>?</li>
+<li>What do <strong>constraints / affinities / spread /
+<code>datacenters</code> / <code>node_pool</code></strong> require, and
+do any nodes satisfy them?</li>
+<li>Resource ask (<code>cpu</code>, <code>memory</code>,
+<code>disk</code>, <code>network</code>, <code>device</code>,
+<code>cores</code>) vs. what free nodes have
+(<code>nomad node status -verbose &lt;node&gt;</code>).</li>
+<li>Task events: <em>Driver Failure</em>, <em>Not Restarting</em>,
+<em>Restarting</em>, <em>Terminated</em> (exit code/signal),
+<em>Killed</em>, <em>Setup Failure</em>? What&#39;s the exact message?</li>
+<li>Does the same image/command run <strong>outside</strong> Nomad on
+the same node (e.g., <code>docker run</code> manually)?</li>
+<li>Are <code>restart</code>, <code>reschedule</code>,
+<code>update</code>, <code>migrate</code>, <code>disconnect</code>,
+<code>check_restart</code> blocks customised?</li>
+<li>Does it fail on <strong>every</strong> node or on
+<strong>one</strong> specific node (→ node/driver problem)?</li>
+</ul>
+<h3 id="35-client--node-specific">3.5 Client / node specific</h3>
+<ul>
+<li><code>nomad node status &lt;node&gt;</code>: <code>Status</code>,
+<code>Eligibility</code>, <code>Drain</code>, <strong>Drivers</strong>
+(Detected/Healthy), <strong>Node Events</strong>.</li>
+<li>Can the node reach the servers on <strong>4647/tcp</strong>? Is
+<code>servers</code>/<code>server_join</code> correct in client
+config?</li>
+<li>Is the Nomad <strong>client process running as root</strong> (needed
+for some features such as cgroup/<code>cores</code> handling with
+Docker)?</li>
+<li>Docker daemon healthy? <code>nomad</code> user in
+<code>docker</code> group (when not root)?</li>
+<li>Disk space for <code>alloc_dir</code> / <code>data_dir</code>? Is
+client <strong>GC</strong> keeping up?</li>
+</ul>
+<hr />
+<h2 id="4-cli-environment--acl-permissions">4. CLI environment &amp; ACL
+permissions</h2>
+<h3 id="41-environment-variables-all-documented-on-every-command-page">4.1
+Environment variables (all documented on every command page)</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_ADDR</span><span class="op">=</span>https://nomad.example.com:4646   <span class="co"># default http://127.0.0.1:4646</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_TOKEN</span><span class="op">=&lt;</span>SecretID<span class="op">&gt;</span>                      <span class="co"># ACL token</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_NAMESPACE</span><span class="op">=</span>default                     <span class="co"># use &#39;*&#39; for &quot;all authorised namespaces&quot; where supported</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_REGION</span><span class="op">=</span>global</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_CACERT</span><span class="op">=</span>/path/ca.pem                   <span class="co"># TLS</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_CLIENT_CERT</span><span class="op">=</span>/path/client.pem</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_CLIENT_KEY</span><span class="op">=</span>/path/client-key.pem</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_TLS_SERVER_NAME</span><span class="op">=&lt;</span>sni-name<span class="op">&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># NOMAD_SKIP_VERIFY=1 exists but is &quot;highly not recommended&quot;</span></span></code></pre></div>
+<blockquote>
+<p>A very common false alarm: <strong>wrong
+<code>NOMAD_NAMESPACE</code>/<code>NOMAD_REGION</code>/<code>NOMAD_ADDR</code></strong>
+makes jobs look &quot;missing&quot;. Check these first.</p>
+</blockquote>
+<h3 id="42-acl-capabilities-needed-for-troubleshooting-commands">4.2 ACL
+capabilities needed for troubleshooting commands</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Required ACL capability (per docs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nomad job status</code></td>
+<td><code>read-job</code> (+ <code>list-jobs</code> for prefix
+match)</td>
+</tr>
+<tr>
+<td><code>nomad alloc status</code></td>
+<td><code>read-job</code>, <code>list-jobs</code></td>
+</tr>
+<tr>
+<td><code>nomad alloc logs</code></td>
+<td><code>read-logs</code>, <code>read-job</code>,
+<code>list-jobs</code></td>
+</tr>
+<tr>
+<td><code>nomad alloc fs</code></td>
+<td><code>read-fs</code>, <code>read-job</code>,
+<code>list-jobs</code></td>
+</tr>
+<tr>
+<td><code>nomad alloc exec</code></td>
+<td><code>alloc-exec</code>, <code>read-job</code>,
+<code>list-jobs</code> (<code>alloc-node-exec</code> instead of
+<code>alloc-exec</code> if driver has no FS isolation, e.g.
+<code>raw_exec</code>)</td>
+</tr>
+<tr>
+<td><code>nomad alloc restart</code></td>
+<td><code>alloc-lifecycle</code>, <code>read-job</code>,
+<code>list-jobs</code></td>
+</tr>
+<tr>
+<td><code>nomad eval status</code> / <code>eval list</code></td>
+<td><code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad job eval</code></td>
+<td><code>submit-job</code> or <code>evaluate-job</code></td>
+</tr>
+<tr>
+<td><code>nomad job plan</code></td>
+<td><code>submit-job</code> or <code>plan-job</code></td>
+</tr>
+<tr>
+<td><code>nomad job revert</code></td>
+<td><code>submit-job</code> or <code>revert-job</code></td>
+</tr>
+<tr>
+<td><code>nomad deployment status</code></td>
+<td><code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad deployment promote</code></td>
+<td><code>submit-job</code> or <code>promote-deployment</code>, plus
+<code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad deployment fail</code></td>
+<td><code>submit-job</code> or <code>fail-deployment</code>, plus
+<code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad deployment pause</code></td>
+<td><code>submit-job</code> or <code>pause-deployment</code>, plus
+<code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad alloc signal</code></td>
+<td><code>alloc-lifecycle</code>, <code>read-job</code>,
+<code>list-jobs</code></td>
+</tr>
+<tr>
+<td><code>nomad job validate</code> / <code>job inspect</code></td>
+<td><code>read-job</code></td>
+</tr>
+<tr>
+<td><code>nomad node status</code></td>
+<td><code>node:read</code></td>
+</tr>
+<tr>
+<td><code>nomad node drain</code> / <code>eligibility</code></td>
+<td><code>node:write</code></td>
+</tr>
+<tr>
+<td><code>nomad server members</code></td>
+<td><code>node:read</code></td>
+</tr>
+<tr>
+<td><code>nomad server force-leave</code></td>
+<td><code>agent:write</code></td>
+</tr>
+<tr>
+<td><code>nomad monitor</code></td>
+<td><code>agent:read</code></td>
+</tr>
+<tr>
+<td><code>nomad agent-info</code></td>
+<td><code>agent:read</code></td>
+</tr>
+<tr>
+<td><code>nomad operator raft list-peers</code> /
+<code>remove-peer</code></td>
+<td>management token</td>
+</tr>
+<tr>
+<td><code>nomad operator autopilot health</code> /
+<code>get-config</code></td>
+<td><code>operator:read</code></td>
+</tr>
+<tr>
+<td><code>nomad operator snapshot save</code></td>
+<td><code>operator:write</code> or
+<code>operator:snapshot-save</code></td>
+</tr>
+<tr>
+<td><code>nomad operator debug</code></td>
+<td><code>node:read</code> + <code>agent:read</code> +
+<code>operator:read</code> + <code>list-jobs</code> (all namespaces);
+pprof additionally needs <code>agent:write</code> <strong>or</strong>
+<code>enable_debug = true</code></td>
+</tr>
+<tr>
+<td><code>nomad system gc</code></td>
+<td>management token</td>
+</tr>
+</tbody>
+</table>
+<p>If a command returns <strong><code>Permission denied</code></strong>,
+compare the token&#39;s policy to this table before assuming a server
+problem.</p>
+<hr />
+<h2 id="5-where-to-find-logs-and-diagnostic-data">5. Where to find logs
+and diagnostic data</h2>
+<h3 id="51-map-of-log--data-sources">5.1 Map of log / data sources</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Source</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server agent log</td>
+<td>process stdout/stderr, systemd journal, syslog
+(<code>enable_syslog</code>), or log file if configured</td>
+<td><code>journalctl -u nomad</code> ⚠,
+<code>nomad monitor -server-id &lt;name|leader&gt;</code>,
+<code>nomad operator debug</code></td>
+</tr>
+<tr>
+<td>Client agent log</td>
+<td>same as above</td>
+<td><code>nomad monitor -node-id &lt;id&gt;</code>,
+<code>nomad operator debug -node-id &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Task stdout/stderr</td>
+<td><code>alloc/logs/&lt;task&gt;.stdout.&lt;n&gt;</code> /
+<code>&lt;task&gt;.stderr.&lt;n&gt;</code> on the client</td>
+<td><code>nomad alloc logs [-stderr] [-f] &lt;alloc&gt; &lt;task&gt;</code></td>
+</tr>
+<tr>
+<td>Task files</td>
+<td>allocation working dir</td>
+<td><code>nomad alloc fs &lt;alloc&gt; [path]</code></td>
+</tr>
+<tr>
+<td>Task events</td>
+<td>server state</td>
+<td><code>nomad alloc status &lt;alloc&gt;</code> / UI Task Detail</td>
+</tr>
+<tr>
+<td>Node events</td>
+<td>server state</td>
+<td><code>nomad node status &lt;node&gt;</code> / UI Client Detail</td>
+</tr>
+<tr>
+<td>Raft/Serf/runtime state</td>
+<td>agent</td>
+<td><code>nomad agent-info</code></td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td>agent</td>
+<td><code>/v1/metrics</code>, <code>nomad operator metrics</code>,
+<code>SIGUSR1</code> dump, Prometheus/StatsD/DataDog</td>
+</tr>
+<tr>
+<td>Event stream</td>
+<td>server</td>
+<td><code>curl -N http://&lt;addr&gt;:4646/v1/event/stream</code></td>
+</tr>
+<tr>
+<td>Persisted state</td>
+<td><code>data_dir</code></td>
+<td><code>raft/</code>, <code>keystore/</code>,
+<code>raft/peers.info</code>, <code>node-id</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-streaming-agent-logs-at-a-different-level--nomad-monitor">5.2
+Streaming agent logs at a different level –
+<code>nomad monitor</code></h3>
+<p>Lets you keep the agent at, say, <code>warn</code> but temporarily
+stream <code>debug</code>/<code>trace</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-log-level</span><span class="op">=</span>DEBUG                      <span class="co"># server behind NOMAD_ADDR</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-server-id</span><span class="op">=</span>leader <span class="at">-log-level</span><span class="op">=</span>TRACE    <span class="co"># the current leader</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-server-id</span><span class="op">=&lt;</span>server-name<span class="op">&gt;</span> -log-level=DEBUG</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-node-id</span><span class="op">=&lt;</span>client-node-id<span class="op">&gt;</span> -log-level=DEBUG <span class="at">-log-include-location</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-json</span> <span class="at">-log-level</span><span class="op">=</span>DEBUG                <span class="co"># machine-readable</span></span></code></pre></div>
+<p>Valid levels: <code>trace</code>, <code>debug</code>,
+<code>info</code>, <code>warn</code>, <code>error</code>. Needs
+<code>agent:read</code> when ACLs are on.</p>
+<h3 id="53-task-logs--nomad-alloc-logs">5.3 Task logs –
+<code>nomad alloc logs</code></h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>                  <span class="co"># stdout</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-stderr</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>          <span class="co"># stderr</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-f</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>               <span class="co"># follow (stdout+stderr when no other flags)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-tail</span> <span class="at">-n</span> 100 <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>     <span class="co"># last 100 lines</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-job</span> <span class="op">&lt;</span>job-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>               <span class="co"># random alloc, prefers a RUNNING one</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> logs ...                                      <span class="co"># documented alias</span></span></code></pre></div>
+<p>Things to know:</p>
+<ul>
+<li>Files are written to
+<code>alloc/logs/&lt;task&gt;.&lt;stdout|stderr&gt;.&lt;index&gt;</code>,
+<strong>rotated by size</strong>; Nomad keeps up to
+<code>max_files</code> (default 10) of <code>max_file_size</code> MB
+(default 10).</li>
+<li>Logs live on the client&#39;s <strong>ephemeral disk</strong>; if the
+allocation is garbage-collected or the node is lost, the logs are gone →
+forward logs to an external system for production.</li>
+<li>If <code>logs { disabled = true }</code> (or the Docker driver&#39;s
+<code>disable_log_collection = true</code>) the command returns
+<strong>404 &quot;not found&quot;</strong> – that is <em>expected</em>, not a
+failure of Nomad.</li>
+<li>Nomad does <strong>not</strong> strip ANSI colour codes emitted by
+the task.</li>
+<li>A task that crashes before producing output gives <strong>empty
+logs</strong> – then the <strong>task events</strong> are the only
+clue.</li>
+</ul>
+<h3 id="54-event-stream-near-real-time-cluster-events">5.4 Event stream
+(near-real-time cluster events)</h3>
+<p>Topics: Job, Allocation, Evaluation, Deployment, Node. Each event has
+<code>Topic</code>, <code>Type</code>, <code>Key</code>,
+<code>Namespace</code>, <code>FilterKeys</code>, <code>Index</code>,
+<code>Payload</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-N</span> http://127.0.0.1:4646/v1/event/stream</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># -G is REQUIRED with --data-urlencode: it puts the data in the URL query string and sends a GET.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Without -G curl sends a POST and Nomad answers &quot;Invalid method&quot;.</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-N</span> <span class="at">-G</span> <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Node:&lt;node-id&gt;&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Deployment&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Job:&lt;job-name&gt;&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  http://127.0.0.1:4646/v1/event/stream</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># one-line form, e.g. for the lab:</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-N</span> <span class="at">-G</span> <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Job:test-pending&quot;</span> http://127.0.0.1:4646/v1/event/stream</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co"># equivalent without -G (put the query in the URL yourself):</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-N</span> <span class="st">&quot;http://127.0.0.1:4646/v1/event/stream?topic=Job:test-pending&quot;</span></span></code></pre></div>
+<blockquote>
+<p>The stream stays open until you press Ctrl+C. It first prints
+<code>{}</code> (a heartbeat/keep-alive), then replays buffered events
+for the topic (e.g. a <code>JobRegistered</code> event), then prints new
+events as they happen (for example <code>nomad job run</code>,
+<code>nomad job stop</code> or <code>nomad node eligibility</code>).
+With ACLs enabled add <code>-H &quot;X-Nomad-Token: $NOMAD_TOKEN&quot;</code>.</p>
+<p><strong>Tested on Nomad 1.10.4 (lab):</strong>
+<code>curl --data-urlencode ...</code> <strong>without</strong>
+<code>-G</code> returned <code>Invalid method</code>; with
+<code>-G</code>, or with the query written in the URL, the stream
+worked. <strong>⚠ (not verified)</strong> The <code>X-Nomad-Token</code>
+header is standard Nomad HTTP API usage but was not tested in the lab
+(ACLs are off there), and the <code>-G</code> explanation is general
+curl behaviour, not from a fetched event-stream page.</p>
+</blockquote>
+<p>Use it to <strong>trace a job from evaluation → deployment →
+allocation</strong> and to see what happened to a node in sequence. It
+is controlled by the server settings <code>enable_event_broker</code>
+(default <code>true</code>) and <code>event_buffer_size</code> (default
+<code>100</code>). Add <code>-event-topic</code> to
+<code>nomad operator debug</code> to capture it in a bundle.</p>
+<h3 id="55-metrics-access">5.5 Metrics access</h3>
+<p>Three ways (all official):</p>
+<ol type="1">
+<li>HTTP: <code>GET /v1/metrics</code> (Prometheus format supported) –
+CLI: <code>nomad operator metrics -pretty</code> or
+<code>-format prometheus</code>.</li>
+<li>Send <strong><code>SIGUSR1</code></strong> to the Nomad process –
+telemetry is dumped to <strong>stderr</strong> (Linux).</li>
+<li>Configure <code>telemetry</code> to forward to Prometheus / StatsD /
+DataDog / Circonus.</li>
+</ol>
+<p>Client <strong>host</strong> and <strong>allocation</strong> metrics
+must be <strong>explicitly enabled</strong> in <code>telemetry</code>
+(<code>publish_node_metrics</code>,
+<code>publish_allocation_metrics</code>). Collection interval default is
+<strong>1 s</strong>.</p>
+<h3 id="56-debug-archive--nomad-operator-debug">5.6 Debug archive –
+<code>nomad operator debug</code></h3>
+<p>See <a href="#14-collecting-a-support-bundle">§14</a>.</p>
+<h3 id="57-linux-host-tools-suggested-by-the-docs">5.7 Linux host tools
+suggested by the docs</h3>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Commands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td><code>vmstat 1</code></td>
+</tr>
+<tr>
+<td>Disk I/O</td>
+<td><code>iostat</code>, <code>sar -d</code></td>
+</tr>
+<tr>
+<td>Network</td>
+<td><code>sar -n</code>, <code>netstat -s</code></td>
+</tr>
+</tbody>
+</table>
+<p>(also cloud-provider &quot;CPU %&quot;, &quot;volume read/write ops&quot;, &quot;burst
+balance&quot;, interface &quot;allowance&quot; metrics).</p>
+<hr />
+<h2 id="6-cluster-server-failures">6. Cluster (server) failures</h2>
+<h3 id="61-symptoms-of-a-server-sidecluster-problem">6.1 Symptoms of a
+server-side/cluster problem</h3>
+<ul>
+<li>CLI/UI errors such as <em>connection refused</em>, <em>no cluster
+leader</em>, <em>rpc error</em>, timeouts.</li>
+<li>Jobs can be read but <strong>never get scheduled</strong> (eval
+broker/leader issue).</li>
+<li><code>nomad operator raft list-peers</code> shows <strong>no
+<code>leader</code></strong>, fewer voters than expected, or stale
+peers.</li>
+<li>Frequent <strong>leader elections</strong> / leadership
+flapping.</li>
+<li>Many nodes flip to <code>down</code> simultaneously.</li>
+</ul>
+<h4 id="checks--in-this-order">Checks – in this order</h4>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Is the agent process up and reachable?</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members                         <span class="co"># works on any live server</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> agent-info                             <span class="co"># raft.state (Leader/Follower/Candidate), last_contact, num_peers</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator raft list-peers <span class="pp">[-</span><span class="ss">stale</span><span class="pp">]</span>      <span class="co"># who is the leader; voters</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator autopilot health              <span class="co"># Healthy, FailureTolerance, per-server LastContact/LastIndex/StableSince</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator autopilot get-config          <span class="co"># CleanupDeadServers, LastContactThreshold, MaxTrailingLogs, ServerStabilizationTime</span></span></code></pre></div>
+<p>Interpretation:</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Meaning</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raft.state = Candidate</code> repeating</td>
+<td>Server cannot win election → quorum/network problem</td>
+<td>§6.2</td>
+</tr>
+<tr>
+<td><code>last_contact = never</code> on a follower</td>
+<td>Not hearing from leader</td>
+<td>network/firewall on 4647, CPU/disk stall</td>
+</tr>
+<tr>
+<td><code>list-peers</code> shows a server that
+<code>server members</code> says <code>failed</code></td>
+<td>Stale peer left in Raft</td>
+<td>§6.4</td>
+</tr>
+<tr>
+<td><code>FailureTolerance: 0</code></td>
+<td>One more server failure = outage</td>
+<td>restore redundancy now</td>
+</tr>
+<tr>
+<td><code>num_peers</code> smaller than expected</td>
+<td>Server not joined/removed</td>
+<td><code>nomad server join</code>, check <code>server_join</code>
+config</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-no-leader--loss-of-quorum">6.2 No leader / loss of
+quorum</h3>
+<p><strong>Cause categories</strong> (from the official docs):</p>
+<ol type="1">
+<li>A <strong>majority</strong> of servers is down (e.g., 2 of 3, 3 of
+5).</li>
+<li>Network partition between servers (Raft RPC on
+<strong>4647</strong>).</li>
+<li>Servers starved of <strong>CPU</strong> or <strong>disk
+IOPS</strong> → heartbeats to followers late → spurious elections.</li>
+<li>Servers can&#39;t reach each other via <strong>Serf (4648
+TCP+UDP)</strong> and never form the peer set.</li>
+<li>Misconfiguration: <code>bootstrap_expect</code> mismatch, wrong
+<code>retry_join</code>, different <code>region</code>, mixed Raft
+protocol versions.</li>
+<li>Data directory problems (disk full, corrupted state, wrong
+permissions).</li>
+</ol>
+<p><strong>Procedure</strong></p>
+<ol type="1">
+<li>Determine how many servers are <em>actually alive</em>
+(<code>nomad server members</code> from every reachable server; also
+check process/host).</li>
+<li>If <strong>quorum can be restored by bringing servers back</strong>
+→ do that first (easiest and safest). Docs: bring the failed server back
+<strong>with the same IP address</strong>, or rebuild a replacement
+<strong>with the same IP</strong>; the cluster then returns to full
+health.</li>
+<li>If a failed server is <strong>permanently gone</strong> but quorum
+still exists → remove it online (§6.4).</li>
+<li>If quorum is <strong>lost permanently</strong> → perform
+<strong>outage recovery with <code>peers.json</code></strong>
+(§6.5).</li>
+</ol>
+<blockquote>
+<p><strong>Don&#39;t panic.</strong> The official outage guide opens with
+exactly this. Recovery is an operator-driven, well-defined
+procedure.</p>
+</blockquote>
+<h3 id="63-gossip--membership-problems">6.3 Gossip / membership
+problems</h3>
+<p>Nomad servers form a <strong>global Serf gossip pool</strong>.</p>
+<ul>
+<li>Increases in the metrics <strong><code>member.flap</code></strong>
+and <strong><code>msg.suspect</code></strong> are a <em>reliable
+indicator</em> that membership is unstable.</li>
+<li>Look at: <strong>CPU load</strong> on servers, and <strong>network
+latency / packet loss on the Serf address</strong> (default 4648,
+<strong>TCP and UDP</strong>).</li>
+<li>Make sure <code>advertise.serf</code> is reachable from <strong>all
+server nodes</strong> (clients do <em>not</em> need to reach it).</li>
+<li><code>advertise.rpc</code> must be reachable from <strong>all client
+nodes</strong> (matters behind NAT).</li>
+<li>Gossip encryption (<code>server.encrypt</code>) must be
+<strong>identical</strong> on all servers. The key is persisted in
+<code>data_dir</code> on first start; supplying a different key later is
+<strong>ignored with a warning</strong>.</li>
+</ul>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members <span class="at">-verbose</span>        <span class="co"># raw tags: id, rpc_addr, raft_vsn, expect, dc, region, build</span></span></code></pre></div>
+<h3 id="64-remove-a-failed--stale-server-quorum-still-available">6.4
+Remove a failed / stale server (quorum still available)</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Preferred when the server still appears in `server members`</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server force-leave <span class="op">&lt;</span>node-name<span class="op">&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server force-leave <span class="at">-prune</span> <span class="op">&lt;</span>node-name<span class="op">&gt;</span>     <span class="co"># drop from member list immediately</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># If Raft still lists a peer that no longer exists</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator raft remove-peer <span class="at">-peer-id</span><span class="op">=&lt;</span>id<span class="op">&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator raft list-peers</span></code></pre></div>
+<p>Notes:</p>
+<ul>
+<li><code>force-leave</code> on a server that is actually alive → it
+will <strong>rejoin</strong>.</li>
+<li>Failed/left servers are garbage-collected from the member list after
+<strong>24 h</strong>.</li>
+<li>Membership changes are Raft log writes → <strong>require
+quorum</strong>. Without quorum use §6.5.</li>
+<li>Autopilot&#39;s <code>CleanupDeadServers</code> (default
+<code>true</code> in <code>get-config</code> output) can remove dead
+servers automatically – check
+<code>nomad operator autopilot get-config</code>.</li>
+</ul>
+<h3 id="65-outage-recovery-using-raftpeersjson-quorum-permanently-lost">6.5
+Outage recovery using <code>raft/peers.json</code> (quorum permanently
+lost)</h3>
+<p>Use <strong>only when no other option exists</strong>. It
+<em>implicitly commits all outstanding Raft log entries</em> (possible
+data loss/over-commit).</p>
+<p><strong>Pre-flight</strong></p>
+<ol type="1">
+<li>If feasible, <strong>back up</strong> first:
+<code>nomad operator snapshot save [-stale] backup.snap</code>. Use
+<code>-redact</code> before sending a snapshot to HashiCorp Support if
+you are not using a KMS provider for the keyring.</li>
+<li><strong>Keyring check:</strong> for Nomad &lt;
+<strong>1.9.0</strong> key material was <strong>not</strong> in
+Raft/snapshots – confirm
+<code>&lt;data_dir&gt;/keystore/*.nks.json</code> exists on at least one
+server.</li>
+<li>Make sure <strong>no automation</strong> will re-create
+<code>peers.json</code> periodically.</li>
+<li>Decide the list of <strong>surviving servers</strong>; be sure the
+excluded ones are truly dead and will never rejoin.</li>
+</ol>
+<p><strong>Steps</strong></p>
+<ol type="1">
+<li><p><strong>Stop all remaining Nomad servers.</strong> (A graceful
+leave likely fails – that&#39;s expected.)</p></li>
+<li><p>On <strong>each</strong> surviving server create
+<code>&lt;data_dir&gt;/raft/peers.json</code> (identical on all).</p>
+<p>Raft <strong>protocol 3</strong>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ot">[</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;adf4238a-882b-9ddc-4a9d-5b6758e4159e&quot;</span><span class="fu">,</span> <span class="dt">&quot;address&quot;</span><span class="fu">:</span> <span class="st">&quot;10.1.0.1:4647&quot;</span><span class="fu">,</span> <span class="dt">&quot;non_voter&quot;</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;8b6dda82-3103-11e7-93ae-92361f002671&quot;</span><span class="fu">,</span> <span class="dt">&quot;address&quot;</span><span class="fu">:</span> <span class="st">&quot;10.1.0.2:4647&quot;</span><span class="fu">,</span> <span class="dt">&quot;non_voter&quot;</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;97e17742-3103-11e7-93ae-92361f002671&quot;</span><span class="fu">,</span> <span class="dt">&quot;address&quot;</span><span class="fu">:</span> <span class="st">&quot;10.1.0.3:4647&quot;</span><span class="fu">,</span> <span class="dt">&quot;non_voter&quot;</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
+<ul>
+<li><code>id</code> = the server&#39;s <strong>node ID</strong> (found in
+logs at startup and in the <code>&lt;data_dir&gt;/node-id</code>
+file).</li>
+<li><code>address</code> = <code>ip:RPC-port</code> (typically
+<strong>4647</strong>, <em>not</em> 4646).</li>
+<li>Helper (alive members only – review before use):
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members <span class="at">-json</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="st">&#39;[ .[] | select(.Status == &quot;alive&quot;) | {id: .Tags.id, address: &quot;\(.Tags.rpc_addr):\(.Tags.port)&quot;, non_voter: false} ]&#39;</span></span></code></pre></div></li>
+</ul>
+<p>Raft <strong>protocol 2</strong> uses a plain list:
+<code>[&quot;10.0.1.8:4647&quot;, &quot;10.0.1.6:4647&quot;, &quot;10.0.1.7:4647&quot;]</code>.</p></li>
+<li><p><strong>Do not delete <code>raft/peers.info</code></strong> –
+Nomad uses it to mark the current Raft version.</p></li>
+<li><p><strong>Start</strong> the servers. Expected log lines:</p>
+<pre><code>[INFO] nomad: found peers.json file, recovering Raft configuration...
+[INFO] nomad: deleted peers.json file after successful recovery
+[INFO] nomad: cluster leadership acquired</code></pre>
+<p>(<code>peers.json</code> is <strong>deleted automatically</strong>
+once ingested; a snapshot is taken.)</p></li>
+<li><p>If any server did a graceful leave, rejoin it:
+<code>nomad server join &lt;addr&gt;</code>.</p></li>
+<li><p><strong>Verify:</strong>
+<code>nomad operator raft list-peers</code>,
+<code>nomad server members</code>,
+<code>nomad operator autopilot health</code>.</p></li>
+<li><p>Add replacement servers later with <strong>clean data
+dirs</strong> and <code>nomad server join</code>.</p></li>
+</ol>
+<p>Extreme case: recover with a <strong>single</strong> surviving server
+by listing only itself in <code>peers.json</code>.</p>
+<h3 id="66-slow-or-stalled-scheduling-leader-side">6.6 Slow or stalled
+scheduling (leader-side)</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Metric / log</th>
+<th>Interpretation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evals pile up</td>
+<td><code>nomad.broker.total_unacked</code>,
+<code>nomad.broker.total_pending</code> rising</td>
+<td>Schedulers can&#39;t keep up</td>
+<td>Check CPU/memory of servers; look at
+<code>nomad.worker.invoke_scheduler.&lt;type&gt;</code></td>
+</tr>
+<tr>
+<td>Many blocked evals</td>
+<td><code>nomad.blocked_evals.total_blocked</code> rising</td>
+<td>Clients low on resources, or jobs that can never be fully
+placed</td>
+<td>Add capacity / fix job constraints (§8)</td>
+</tr>
+<tr>
+<td>Plans slow</td>
+<td><code>nomad.plan.evaluate</code>,
+<code>nomad.plan.queue_depth</code> rising</td>
+<td>Leader resources or plan size</td>
+<td>Check leader CPU/mem and plan size</td>
+</tr>
+<tr>
+<td>Raft write slow</td>
+<td><code>nomad.plan.apply</code>, <code>nomad.plan.submit</code>
+rising</td>
+<td>Raft latency</td>
+<td>See §6.7</td>
+</tr>
+<tr>
+<td>Plan wait approaching 5 s</td>
+<td><code>nomad.plan.wait_for_index</code></td>
+<td><strong>Scheduling operations may fail and be retried</strong></td>
+<td>Reduce scheduling load until it recovers</td>
+</tr>
+<tr>
+<td><code>nomad.plan.outstanding_apply</code> not ≈ 0</td>
+<td>–</td>
+<td>Plans waiting on Raft</td>
+<td>See §6.7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Plan rejections</strong> – log line on servers:</p>
+<pre><code>nomad: plan for node rejected: node_id=&lt;id&gt; reason=&quot;reserved port collision&quot; eval_id=&lt;id&gt;</code></pre>
+<ul>
+<li>Occasional → normal. <strong>Repeated for the same job</strong> that
+never finishes scheduling → investigate (look up the
+<code>eval_id</code> to find the job).</li>
+<li>Nomad can auto-mark a node ineligible via
+<strong><code>plan_rejection_tracker</code></strong> (server config).
+Node event: <em>&quot;Node marked as ineligible for scheduling due to
+multiple plan rejections&quot;</em> and server log
+<code>[WARN] nomad.state_store: marking node as ineligible due to multiple plan rejections</code>.</li>
+<li>Docs&#39; remedy: <strong>drain</strong> the offending node and shut it
+down. If the log repeats but the node isn&#39;t marked ineligible, tune
+<code>plan_rejection_tracker</code>.</li>
+</ul>
+<h3 id="67-slow-raft-elections-replication-fsm">6.7 Slow Raft
+(elections, replication, FSM)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>What it tells you</th>
+<th>If rising, check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nomad.raft.leader.lastContact</code></td>
+<td>General Raft latency; <strong>must stay well below the 500 ms leader
+lease timeout</strong></td>
+<td>CPU, disk IOPS, network latency</td>
+</tr>
+<tr>
+<td><code>nomad.raft.replication.appendEntries</code></td>
+<td>Time to replicate to a quorum</td>
+<td>Follower disk I/O, network latency leader↔︎followers</td>
+</tr>
+<tr>
+<td><code>nomad.raft.fsm.apply</code></td>
+<td>Time to apply entries to state machine</td>
+<td><code>nomad.nomad.fsm.*</code> metrics for a specific slow entry
+type</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Warn log
+<strong><code>attempting to apply large raft entry</code></strong> → a
+job with a very <strong>large spec or dispatch payload</strong>. Docs&#39;
+remedies: split task groups into separate jobs,
+<strong>download</strong> templates instead of embedding them, or reduce
+group <code>count</code>.</li>
+<li>Docs note that cloud users often fix leader flapping by moving
+servers to <strong>a bigger instance class (CPU + network)</strong> or
+<strong>faster disks</strong>.</li>
+<li>Server setting <code>plan_apply_pipeline</code> (default
+<code>1</code>) can raise throughput if workers stall on Raft writes,
+<strong>but</strong> increases the risk of incorrect plan acceptance and
+Raft latency – monitor <code>nomad.nomad.plan.apply</code>.</li>
+<li>Raft log store: <code>raft_logstore.backend</code> is
+<code>boltdb</code> (default) or <code>wal</code> (marked experimental
+in the docs). Switching requires
+<code>nomad operator raft migrate-backend</code>.</li>
+</ul>
+<h3 id="68-server-resource-exhaustion">6.8 Server resource
+exhaustion</h3>
+<p>Docs: server <strong>memory, CPU, disk and network scale linearly
+with cluster size and scheduling throughput</strong>. Watch:</p>
+<ul>
+<li><code>nomad.runtime.alloc_bytes</code>,
+<code>nomad.runtime.heap_objects</code>,
+<code>nomad.runtime.num_goroutines</code> (alert on upticks –
+<strong>server memory especially</strong>).</li>
+<li>Disk space on <code>data_dir</code>.</li>
+<li>If memory is tight due to dead objects, <code>nomad system gc</code>
+forces immediate GC of dead jobs/evals/allocs/nodes (management token).
+Prefer <strong>tuning GC thresholds</strong>
+(<code>job_gc_threshold</code> 4h, <code>eval_gc_threshold</code> 1h,
+<code>batch_eval_gc_threshold</code> 24h, <code>node_gc_threshold</code>
+24h, <code>deployment_gc_threshold</code> 1h) instead of relying on
+manual GC.</li>
+</ul>
+<h3 id="69-federation--multi-region">6.9 Federation / multi-region</h3>
+<ul>
+<li>Each region has its <strong>own</strong> Raft leader and peer set;
+cross-region requests are forwarded.</li>
+<li><code>authoritative_region</code> is the source of truth for ACL
+policies/global tokens; other regions replicate from it. Replication
+problems → ACL/token mismatches between regions.</li>
+<li>Always specify the right region: <code>-region=&lt;name&gt;</code> /
+<code>NOMAD_REGION</code>.</li>
+<li>Gossip pool is global across servers in a federated deployment →
+§6.3 applies.</li>
+</ul>
+<h3 id="610-backup-before-risky-operations">6.10 Backup before risky
+operations</h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator snapshot save backup.snap            <span class="co"># from leader</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator snapshot save <span class="at">-stale</span> backup.snap     <span class="co"># when no leader</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator snapshot save <span class="at">-redact</span> backup.snap    <span class="co"># strip cleartext keyring (AEAD) before sharing</span></span></code></pre></div>
+<hr />
+<h2 id="7-client-node-failures">7. Client node failures</h2>
+<h3 id="71-node-shows-down--disconnected">7.1 Node shows
+<code>down</code> / <code>disconnected</code></h3>
+<p><strong>Mechanism (server config defaults):</strong>
+<code>min_heartbeat_ttl = 10s</code>,
+<code>heartbeat_grace = 10s</code>,
+<code>max_heartbeats_per_second = 50</code>,
+<code>failover_heartbeat_ttl = 5m</code> (time by which <em>all</em>
+clients must heartbeat after a leader election).</p>
+<p>Default behaviour without a <code>disconnect</code> block: if a
+client <strong>misses heartbeats</strong>, its allocations are marked
+<strong><code>lost</code></strong> and <strong>replaced</strong> on
+other nodes.</p>
+<p>Checklist:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status                         <span class="co"># Status column; Eligibility; Drain</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-verbose</span> <span class="op">&lt;</span>node<span class="op">&gt;</span>         <span class="co"># Address, Version, Drivers, Node Events, allocations</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-self</span>                   <span class="co"># run on the client itself</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-node-id</span> <span class="op">&lt;</span>node-id<span class="op">&gt;</span> -log-level=DEBUG</span></code></pre></div>
+<p>On the client host: is <code>nomad</code> running? Can it reach
+<strong>servers on 4647/tcp</strong>?
+DNS/<code>server_join</code>/<code>servers</code> correct? TLS certs
+valid and CA trusted? Clock skew? Host CPU/memory/disk exhaustion
+starving the agent?</p>
+<p><code>nomad agent-info</code> on the client shows
+<code>client.heartbeat_ttl</code>, <code>client.known_servers</code>,
+<code>client.last_heartbeat</code>,
+<code>client.num_allocations</code>.</p>
+<blockquote>
+<p>After a <strong>leader election</strong>, clients get up to
+<code>failover_heartbeat_ttl</code> (5 min) to heartbeat. A flood of
+&quot;down&quot; nodes right after an election is often just this window – wait
+before acting.</p>
+</blockquote>
+<h3 id="72-node-ready-but-ineligible-or-draining">7.2 Node
+<code>ready</code> but <code>ineligible</code> or
+<code>draining</code></h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="op">&lt;</span>node<span class="op">&gt;</span>                   <span class="co"># Drain = true / Eligibility = ineligible</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node eligibility <span class="at">-enable</span>  <span class="op">&lt;</span>node<span class="op">&gt;</span>     <span class="co"># allow scheduling again</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node eligibility <span class="at">-disable</span> <span class="op">&lt;</span>node<span class="op">&gt;</span>     <span class="co"># stop NEW placements (investigation without risk)</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node drain <span class="at">-enable</span> <span class="at">-deadline</span> 1h <span class="op">&lt;</span>node<span class="op">&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node drain <span class="at">-disable</span> <span class="op">&lt;</span>node<span class="op">&gt;</span>           <span class="co"># cancel a drain (also restores eligibility by default)</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node drain <span class="at">-monitor</span> <span class="op">&lt;</span>node<span class="op">&gt;</span>           <span class="co"># watch progress</span></span></code></pre></div>
+<p>Reasons a node is ineligible: manual
+<code>eligibility -disable</code>; an active <strong>drain</strong>;
+<strong>plan rejection tracker</strong> auto-ineligibility (§6.6).</p>
+<p>Drain behaviour by job type (official):</p>
+<ul>
+<li><strong>service</strong> – migrated per <code>migrate</code> block
+until the <strong>deadline</strong> (default <strong>1 h</strong>);
+<em>not</em> counted as reschedules.</li>
+<li><strong>batch / sysbatch</strong> – wait to finish or until
+deadline; <strong>not replaced</strong>.</li>
+<li><strong>system</strong> – drained <strong>last</strong>, stopped,
+<strong>not replaced</strong>.</li>
+<li>Canceling the <code>drain</code> CLI <strong>does not cancel the
+drain</strong> – use <code>-disable</code>.</li>
+<li>When draining several nodes, <strong>disable eligibility on all
+first</strong>, then drain, to avoid allocs bouncing between nodes about
+to be drained.</li>
+</ul>
+<h3 id="73-task-driver-unhealthy--not-detected">7.3 Task driver
+unhealthy / not detected</h3>
+<p><code>nomad node status &lt;node&gt;</code> →
+<strong>Drivers</strong> table (<code>Detected</code> /
+<code>Healthy</code>) and <strong>Node Events</strong> (e.g.,
+<em>&quot;Driver docker is not detected&quot;</em>).</p>
+<ul>
+<li>Jobs needing a missing/unhealthy driver are <strong>filtered out in
+feasibility</strong> → <code>failed to place</code>.</li>
+<li><strong>Docker driver:</strong> Docker must be installed <strong>and
+running</strong>; Nomad uses the daemon socket
+(<code>unix:///var/run/docker.sock</code> by default; override with
+<code>plugin &quot;docker&quot; { config { endpoint = ... } }</code>). If Nomad
+doesn&#39;t run as root, add the <code>nomad</code> user to the
+<code>docker</code> group (<code>usermod -G docker -a nomad</code>).
+Running <strong>not-as-root</strong> also breaks CPU <code>cores</code>
+isolation/NUMA scheduling with Docker cgroups.</li>
+<li><code>raw_exec</code> must be explicitly enabled in a
+<code>plugin &quot;raw_exec&quot;</code> block.</li>
+<li>Plugin binaries live under <code>&lt;data_dir&gt;/plugins</code>
+unless <code>plugin_dir</code> is set.</li>
+</ul>
+<h3 id="74-resource-pressure-on-a-client">7.4 Resource pressure on a
+client</h3>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-stats</span> <span class="op">&lt;</span>node<span class="op">&gt;</span>        <span class="co"># allocated vs. host utilisation</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-allocs</span>              <span class="co"># running alloc count per node</span></span></code></pre></div>
+<p>Compare <strong>Allocated Resources</strong> (scheduler&#39;s accounting)
+to <strong>Allocation Resource Utilization</strong> and <strong>Host
+Resource Utilization</strong> (real usage). Client metrics to watch:
+<code>nomad.client.allocated.*</code> /
+<code>nomad.client.unallocated.*</code> for cpu, memory, disk. For
+services with uptime requirements the docs suggest keeping <strong>~20
+%+ headroom</strong>.</p>
+<h3 id="75-client-side-garbage-collection--disk">7.5 Client-side garbage
+collection / disk</h3>
+<p>Client GC thresholds appear in agent config
+(<code>GCDiskUsageThreshold</code>, <code>GCInodeUsageThreshold</code>,
+<code>GCInterval</code>). Allocations (including failed/completed)
+remain listed on the node <strong>until GC&#39;d</strong>. Task logs vanish
+with their allocation – export them if you need them later.
+<code>nomad system gc</code> forces cluster-wide GC.</p>
+<hr />
+<h2 id="8-job-and-evaluation-issues">8. Job and evaluation issues</h2>
+<h3 id="81-mental-model">8.1 Mental model</h3>
+<p><code>job register → evaluation → (blocked? placement failures?) → allocations</code>.
+A job in the <strong>CLI</strong> is only <code>running</code> or
+<code>dead</code>; the <strong>UI</strong> shows richer states:</p>
+<table>
+<thead>
+<tr>
+<th>CLI</th>
+<th>UI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dead</code></td>
+<td>Complete, Failed, Scaled Down</td>
+</tr>
+<tr>
+<td><code>dead (stopped)</code></td>
+<td>Stopped</td>
+</tr>
+<tr>
+<td><code>running</code></td>
+<td>Degraded, Deploying, Healthy, Recovering, Running, Scaled Down</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-always-dry-run-first">8.2 Always dry-run first</h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job validate job.nomad.hcl                 <span class="co"># syntax/validation; exit 0 = ok, 1 = error</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job plan job.nomad.hcl                     <span class="co"># scheduler dry-run, shows diff + placement failures</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job run <span class="at">-check-index</span> <span class="op">&lt;</span>JobModifyIndex<span class="op">&gt;</span> job.nomad.hcl   <span class="co"># submit only if job unchanged since plan</span></span></code></pre></div>
+<p><code>job plan</code> exit codes: <strong>0</strong> = no allocs
+created/destroyed, <strong>1</strong> = allocs created/destroyed,
+<strong>255</strong> = error. Look for <strong>&quot;WARNING: Failed to place
+all allocations&quot;</strong> and the per-dimension reasons.</p>
+<h3 id="83-job-stuck-pending--allocations-queued--failed-to-place">8.3
+Job stuck <code>pending</code> / allocations <code>queued</code> /
+&quot;failed to place&quot;</h3>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="op">&lt;</span>job<span class="op">&gt;</span>                     <span class="co"># Summary: Queued / Starting / Running / Failed / Complete / Lost</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="at">-evals</span> <span class="op">&lt;</span>job<span class="op">&gt;</span>              <span class="co"># list evaluations</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval status <span class="op">&lt;</span>eval-id<span class="op">&gt;</span>                <span class="co"># *** read &quot;Failed Placements&quot; ***</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval status <span class="at">-verbose</span> <span class="op">&lt;</span>eval-id<span class="op">&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval list <span class="at">-job</span> <span class="op">&lt;</span>job<span class="op">&gt;</span> -status blocked</span></code></pre></div>
+<p>Example <code>Failed Placements</code> section and how to read
+it:</p>
+<pre><code>Task Group &quot;web&quot; (failed to place 1 allocation):
+  * Constraint &quot;${attr.kernel.name} = linux&quot;: 2 nodes excluded by filter
+  * Resources exhausted on 2 nodes
+  * Dimension &quot;memory&quot; exhausted on 2 nodes
+Evaluation &quot;2b83d3af&quot; waiting for additional capacity to place remainder</code></pre>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Constraint &quot;...&quot;: N nodes excluded by filter</code></td>
+<td>Constraint eliminated N nodes</td>
+<td>Verify attribute/meta values with
+<code>nomad node status -verbose &lt;node&gt;</code>; relax
+constraint</td>
+</tr>
+<tr>
+<td><code>Resources exhausted on N nodes</code> /
+<code>Dimension &quot;memory&quot;/&quot;cpu&quot;/&quot;disk&quot; exhausted</code></td>
+<td>Feasible nodes are full</td>
+<td>Lower the ask, add nodes, free capacity, consider
+preemption/priority</td>
+</tr>
+<tr>
+<td><code>Evaluation ... waiting for additional capacity</code></td>
+<td>A <strong>blocked eval</strong> exists and will retry when cluster
+resources change</td>
+<td>Add capacity or fix job</td>
+</tr>
+<tr>
+<td>Nodes missing a driver</td>
+<td>Filtered during feasibility</td>
+<td>Fix driver (§7.3)</td>
+</tr>
+<tr>
+<td>Datacenter / node-pool mismatch</td>
+<td>Job&#39;s <code>datacenters</code>/<code>node_pool</code> don&#39;t match
+any ready node</td>
+<td>Fix job spec or node config</td>
+</tr>
+<tr>
+<td>Quota limit</td>
+<td>Counted in
+<code>nomad.nomad.blocked_evals.total_quota_limit</code></td>
+<td>Raise quota / reduce ask</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exit codes of <code>eval status -monitor</code> /
+<code>job run</code>:</strong> <code>0</code> success, <code>2</code>
+placement problems (unsatisfiable constraints, resource exhaustion),
+<code>1</code> other errors (connection/internal).</p>
+<p><strong>Placement metrics:</strong>
+<code>nomad alloc status -verbose &lt;alloc&gt;</code> shows
+<em>Evaluated / Filtered / Exhausted Nodes</em> and a score table
+(<code>binpack</code>, <code>job-anti-affinity</code>,
+<code>node-affinity</code>, <code>node-reschedule-penalty</code>,
+<code>final score</code>) – use it to understand <strong>why a
+particular node was chosen</strong>.</p>
+<h3 id="84-job-runs-but-changes-dont-take-effect">8.4 Job runs but
+changes don&#39;t take effect</h3>
+<ul>
+<li>Was the job re-submitted?
+<code>nomad job history -p &lt;job&gt;</code> shows versions and
+diffs.</li>
+<li>Was it a <strong>destructive</strong> vs <strong>in-place</strong>
+update? <code>job plan</code> annotations (<code>Destructive</code>,
+<code>InPlace</code>, <code>Canary</code>) tell you.</li>
+<li><code>update { max_parallel = 0 }</code> means &quot;forced updates
+instead of deployments&quot;.</li>
+<li>Check you are in the correct <strong>namespace/region</strong>.</li>
+</ul>
+<h3 id="85-force-a-new-evaluation">8.5 Force a new evaluation</h3>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job eval <span class="op">&lt;</span>job<span class="op">&gt;</span>                       <span class="co"># forces a scheduler run</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job eval <span class="at">-detach</span> <span class="op">&lt;</span>job<span class="op">&gt;</span>               <span class="co"># returns new eval id</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job eval <span class="at">-force-reschedule</span> <span class="op">&lt;</span>job<span class="op">&gt;</span>     <span class="co"># place failed allocs now (only if group has rescheduling enabled)</span></span></code></pre></div>
+<h3 id="86-roll-back">8.6 Roll back</h3>
+<div class="sourceCode" id="cb26"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job history <span class="at">-p</span> <span class="op">&lt;</span>job<span class="op">&gt;</span>                 <span class="co"># find last good version</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job revert <span class="op">&lt;</span>job<span class="op">&gt;</span> <span class="op">&lt;</span>version<span class="kw">|</span><span class="ex">tag</span><span class="op">&gt;</span></span></code></pre></div>
+<h3 id="87-batch--periodic--parameterized">8.7 Batch / periodic /
+parameterized</h3>
+<ul>
+<li><code>nomad job status &lt;periodic-job&gt;</code> shows
+<strong>Next Periodic Launch</strong> and <strong>Previously Launched
+Jobs</strong>; parameterized jobs show <strong>Children Job
+Summary</strong>.</li>
+<li>Batch jobs: default <code>restart</code> = 3 attempts / 24 h,
+<code>reschedule</code> = <strong>1 attempt</strong> / 24 h – so batch
+jobs fail permanently quickly by default.</li>
+<li>Batch eval GC threshold is 24 h by default; the most recent eval is
+never GC&#39;d.</li>
+</ul>
+<h3 id="88-job-spec-blocks-that-change-failure-behaviour">8.8 Job spec
+blocks that change failure behaviour</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Default (service/system)</th>
+<th>Default (batch)</th>
+<th>Troubleshooting relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>restart</code></td>
+<td>attempts 2 / interval 30m / delay 15s / mode <code>fail</code></td>
+<td>attempts 3 / interval 24h / delay 15s / mode <code>fail</code></td>
+<td>Local retries on the <strong>same node</strong></td>
+</tr>
+<tr>
+<td><code>reschedule</code></td>
+<td><code>delay=30s</code>, <code>exponential</code>,
+<code>max_delay=1h</code>, <code>unlimited=true</code></td>
+<td>attempts 1 / 24h / delay 5s / constant</td>
+<td>Move failed alloc to <strong>another node</strong>;
+<strong>not</strong> applicable to system/sysbatch</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td><code>max_parallel=1</code>, <code>health_check=checks</code>,
+<code>min_healthy_time=10s</code>, <code>healthy_deadline=5m</code>,
+<code>progress_deadline=10m</code>, <code>auto_revert=false</code>,
+<code>canary=0</code>, <code>stagger=30s</code></td>
+<td>–</td>
+<td>Rolling update/deployment outcome</td>
+</tr>
+<tr>
+<td><code>disconnect</code></td>
+<td>none → alloc <code>lost</code> + replaced</td>
+<td>–</td>
+<td>Behaviour during network partitions</td>
+</tr>
+<tr>
+<td><code>logs</code></td>
+<td><code>max_files=10</code>, <code>max_file_size=10</code> MB</td>
+<td>–</td>
+<td>Log availability</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Runaway reschedule warning (docs):</strong> low
+<code>delay</code> + <code>unlimited = true</code> can cause
+<strong>runaway rescheduling</strong> if a task can&#39;t start
+anywhere.</p>
+<hr />
+<h2 id="9-allocation-and-task-issues">9. Allocation and task issues</h2>
+<h3 id="91-allocation-status-fields">9.1 Allocation status fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Desired Status</strong></td>
+<td>What the server wants (<code>run</code>, <code>stop</code>,
+<code>evict</code>)</td>
+</tr>
+<tr>
+<td><strong>Client Status</strong></td>
+<td>What the client reports. Values seen in the official examples/docs:
+<code>running</code>, <code>lost</code>, <code>unknown</code> (with
+<code>disconnect</code>);
+<code>pending</code>/<code>complete</code>/<code>failed</code> are the
+other standard values <strong>⚠ (not verified on a fetched
+page)</strong></td>
+</tr>
+<tr>
+<td><strong>Client Description</strong></td>
+<td>Human-readable reason</td>
+</tr>
+<tr>
+<td><strong>Deployment Health</strong></td>
+<td><code>healthy</code> / <code>unhealthy</code> for deployments</td>
+</tr>
+<tr>
+<td><strong>Reschedule Attempts / Replacement Alloc ID / Reschedule
+Eligibility</strong></td>
+<td>Rescheduling chain</td>
+</tr>
+<tr>
+<td><strong>Task state</strong></td>
+<td>Each task: <code>pending</code> / <code>running</code> /
+<code>dead</code> + <strong>Recent Events</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Job summary columns map to alloc states: <strong>Queued, Starting,
+Running, Failed, Complete, Lost</strong>.</p>
+<h3 id="92-standard-investigation-sequence">9.2 Standard investigation
+sequence</h3>
+<div class="sourceCode" id="cb27"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="op">&lt;</span>job<span class="op">&gt;</span>                          <span class="co"># find the failing alloc ID</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>                   <span class="co"># </span><span class="al">TASK</span><span class="co"> EVENTS ← start here</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="at">-verbose</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>          <span class="co"># placement metrics, full IDs/timestamps</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="at">-stderr</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>      <span class="co"># app errors</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc logs <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>              <span class="co"># app stdout</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc fs <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> <span class="op">&lt;</span>task<span class="op">&gt;</span>/local          <span class="co"># inspect rendered files   (path relative to alloc dir)</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc exec <span class="at">-task</span> <span class="op">&lt;</span>task<span class="op">&gt;</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> /bin/sh   <span class="co"># shell into a RUNNING task</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="op">&lt;</span>node-id from alloc<span class="op">&gt;</span>          <span class="co"># is the node/driver healthy?</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> monitor <span class="at">-node-id</span> <span class="op">&lt;</span>node-id<span class="op">&gt;</span> -log-level=DEBUG   <span class="co"># client agent log for that node</span></span></code></pre></div>
+<h3 id="93-reading-task-events-recent-events">9.3 Reading task events
+(Recent Events)</h3>
+<p>Events are listed <strong>newest first</strong> in
+<code>alloc status</code>, and visible in the UI Task Detail page
+(live-updating). Sequence for a normal start: <em>Received → Task Setup
+(Building Task Directory) → Started</em>. Look at the <strong>last few
+events</strong> and their descriptions for:</p>
+<ul>
+<li>failure to <strong>pull an image</strong>, <strong>driver
+errors</strong>, <strong>template/artifact/Vault/Consul</strong> errors,
+<strong>missing volume</strong>, <strong>port allocation</strong>
+errors;</li>
+<li><em>Terminated</em> with <strong>exit code / signal</strong>
+(application crash, <code>SIGKILL</code>, OOM ⚠);</li>
+<li><em>Restarting</em> / <em>Not Restarting</em> (restart policy
+exhausted) / <em>Alloc Unhealthy</em>.</li>
+</ul>
+<blockquote>
+<p>Exact event type strings were not enumerated on the pages I fetched;
+treat them as <strong>⚠ (not verified)</strong> and always quote the
+<em>full</em> message when escalating.</p>
+</blockquote>
+<h3 id="94-restart-vs-reschedule-vs-migrate-vs-replace">9.4 Restart vs
+reschedule vs migrate vs replace</h3>
+<pre class="mermaid"><code>flowchart TD
+    F[Task fails] --&gt; R{restart attempts&lt;br/&gt;left in interval?}
+    R -- yes --&gt; RS[Restart on SAME node&lt;br/&gt;after delay + up to 25% jitter]
+    R -- no --&gt; M{restart mode}
+    M -- delay --&gt; W[Wait until next interval&lt;br/&gt;alloc NOT failed]
+    M -- fail --&gt; AF[Alloc marked FAILED]
+    AF --&gt; RE{reschedule policy&lt;br/&gt;allows?}
+    RE -- yes --&gt; NA[New alloc on a DIFFERENT node preferred]
+    RE -- no --&gt; D[Stays failed – needs operator]
+    ND[Node drained] --&gt; MG[MIGRATE per migrate block&lt;br/&gt;reschedule block ignored]
+    NL[Node lost / missed heartbeats] --&gt; RP[REPLACE alloc&lt;br/&gt;reschedule block ignored&lt;br/&gt;disconnect block applies]</code></pre>
+<p>Important official rules:</p>
+<ul>
+<li><strong>Restarts</strong> happen on the client;
+<strong>rescheduling</strong> happens only when restarts are exhausted
+(or the agent fails to set up the alloc).</li>
+<li><strong>Drain → migrate</strong>; <strong>node lost →
+replace</strong> – both <strong>ignore</strong> the
+<code>reschedule</code> block.</li>
+<li>Restart <code>delay</code> includes <strong>up to 25 % random
+jitter</strong>.</li>
+<li><code>restart.render_templates = true</code> re-renders templates on
+restart (useful to re-fetch Vault secrets).</li>
+<li>To disable: restart <code>attempts = 0, mode = &quot;fail&quot;</code>;
+reschedule <code>attempts = 0, unlimited = false</code>.</li>
+</ul>
+<h3 id="95-allocation-stuck-pending--starting">9.5 Allocation stuck
+<code>pending</code> / <code>starting</code></h3>
+<p>Likely causes: image pull still running or failing; artifact
+download; template waiting on Consul/Vault; volume (host/CSI) not
+available; port/network setup (CNI/bridge); <code>prestart</code>
+lifecycle task not finishing; client overloaded; driver unhealthy.</p>
+<p>Actions: <code>nomad alloc status</code> → last event;
+<code>nomad monitor -node-id</code> for the client;
+<code>nomad node status</code> for driver health and node events; check
+<code>update.healthy_deadline</code> (default <strong>5 m</strong>) –
+after it expires the alloc becomes <strong>unhealthy</strong>.</p>
+<h3 id="96-allocation-failed-repeatedly-crash-loop">9.6 Allocation
+<code>failed</code> repeatedly (crash loop)</h3>
+<ol type="1">
+<li><code>nomad alloc logs -stderr</code> for the <em>previous</em>
+alloc (use <code>-job &lt;job&gt;</code> if you only know the job).</li>
+<li>Look at <strong>exit code</strong>, run the same command manually
+(<code>nomad alloc exec</code> on a running replica, or on the
+host).</li>
+<li>Verify <strong>env vars/templates/secrets</strong> actually
+rendered: <code>nomad alloc fs &lt;alloc&gt; &lt;task&gt;/local</code>,
+<code>&lt;task&gt;/secrets</code> (these map to
+<code>NOMAD_TASK_DIR</code> / <code>NOMAD_SECRETS_DIR</code>; shared
+data is under <code>alloc/</code> = <code>NOMAD_ALLOC_DIR</code>).</li>
+<li>Check <strong>memory ask vs. usage</strong> in
+<code>alloc status</code> (<code>6.3 MiB/256 MiB</code>).</li>
+<li>Review <code>restart</code>/<code>reschedule</code>; avoid
+<code>unlimited=true</code> with tiny <code>delay</code> while
+debugging.</li>
+</ol>
+<h3 id="97-allocation-lost--unknown">9.7 Allocation <code>lost</code> /
+<code>unknown</code></h3>
+<ul>
+<li><strong><code>lost</code></strong> (default when a node stops
+heartbeating): server replaces it elsewhere.</li>
+<li><strong><code>unknown</code></strong>: appears when
+<code>disconnect { lost_after = &quot;&lt;dur&gt;&quot; }</code> is set –
+allocation is kept in <code>unknown</code> until the client
+<strong>reconnects</strong> or <code>lost_after</code> elapses.</li>
+<li><code>disconnect.replace</code> (default <code>true</code>) controls
+whether a replacement is placed immediately.</li>
+<li>On reconnect, <code>disconnect.reconcile</code> decides which copy
+survives: <code>keep_original</code>, <code>keep_replacement</code>,
+<code>best_score</code> (default), <code>longest_running</code>.</li>
+<li><code>stop_on_client_after</code> makes the <strong>client
+stop</strong> its allocs after a disconnect – and will also trigger if
+the <strong>whole server cluster fails</strong> (clients can&#39;t reach any
+server). It <strong>cannot</strong> be combined with
+<code>lost_after</code>.</li>
+<li>Keep <strong>server clocks tightly synchronised</strong> – otherwise
+the server may replace an alloc before the client stops it.</li>
+</ul>
+<h3 id="98-preempted-allocations">9.8 Preempted allocations</h3>
+<p>Nomad can preempt lower-priority allocs. <code>eval status</code>
+shows <strong>Preempted Allocations</strong> and a
+<code>Preemptions</code> column; the UI client page can filter to
+preempted allocations. If a job keeps getting evicted, check its
+<strong>priority</strong> versus other jobs and cluster capacity.</p>
+<h3 id="99-debugging-inside-a-task">9.9 Debugging inside a task</h3>
+<div class="sourceCode" id="cb29"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc exec <span class="at">-task</span> <span class="op">&lt;</span>task<span class="op">&gt;</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> /bin/sh                 <span class="co"># interactive (-i -t default when TTY)</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc exec <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> cat /etc/resolv.conf                 <span class="co"># one-shot</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc exec <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span> /bin/sh <span class="at">-c</span> <span class="st">&#39;echo $NOMAD_ALLOC_ID&#39;</span>    <span class="co"># quote so YOUR shell doesn&#39;t expand it</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc restart [-task <span class="op">&lt;</span>task<span class="op">&gt;</span>] <span class="pp">[-</span><span class="ss">all</span><span class="pp">-</span><span class="ss">tasks</span><span class="pp">]</span> <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>       <span class="co"># in-place restart</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc signal [-s <span class="op">&lt;</span>signal<span class="op">&gt;</span>] [-task <span class="op">&lt;</span>task<span class="op">&gt;</span>] <span class="op">&lt;</span>alloc-id<span class="op">&gt;</span>       <span class="co"># signal a running task; valid signals depend on the driver</span></span></code></pre></div>
+<p><code>exec</code> can be disabled per client with
+<code>disable_remote_exec</code>. It needs the task to be
+<strong>running</strong>.</p>
+<h3 id="910-alloc-cannot-be-inspected-because-the-node-is-gone">9.10
+Alloc cannot be inspected because the node is gone</h3>
+<p><code>alloc logs</code> / <code>alloc fs</code> /
+<code>alloc exec</code> talk to the <strong>client</strong>. If the node
+is down or GC&#39;d the alloc, they fail even though
+<code>alloc status</code> (server data) still works. Use external log
+shipping for production workloads.</p>
+<hr />
+<h2 id="10-deployment-rolling-update--canary-issues">10. Deployment
+(rolling update / canary) issues</h2>
+<div class="sourceCode" id="cb30"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="op">&lt;</span>job<span class="op">&gt;</span>                         <span class="co"># &quot;Latest Deployment&quot; block</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment status <span class="pp">[-</span><span class="ss">verbose</span><span class="pp">]</span> <span class="op">&lt;</span>dep-id<span class="op">&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment status <span class="at">-monitor</span> <span class="at">-verbose</span> <span class="op">&lt;</span>dep-id<span class="op">&gt;</span>      <span class="co"># watch to completion (also follows an auto-revert)</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment promote <span class="op">&lt;</span>dep-id<span class="op">&gt;</span>              <span class="co"># promote canaries (when auto_promote=false)</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment fail <span class="op">&lt;</span>dep-id<span class="op">&gt;</span>                 <span class="co"># mark failed (triggers auto_revert if set)</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> deployment pause<span class="kw">|</span><span class="ex">resume</span> <span class="op">&lt;</span>dep-id<span class="op">&gt;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job revert <span class="op">&lt;</span>job<span class="op">&gt;</span> <span class="op">&lt;</span>version<span class="op">&gt;</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Deployment is running but requires manual promotion&quot;</td>
+<td><code>canary &gt; 0</code> and <code>auto_promote=false</code> (or
+not all groups <code>auto_promote</code>)</td>
+<td><code>nomad deployment promote</code></td>
+</tr>
+<tr>
+<td>Deployment <strong>failed</strong> with <em>progress
+deadline</em></td>
+<td>No allocation became healthy within <code>progress_deadline</code>
+(default 10 m; timer resets each time an alloc turns healthy)</td>
+<td>Why unhealthy? → alloc events, service checks</td>
+</tr>
+<tr>
+<td>Allocs <code>unhealthy</code></td>
+<td>Didn&#39;t reach healthy within <code>healthy_deadline</code> (5 m);
+with <code>health_check = &quot;checks&quot;</code> <strong>all service
+checks</strong> must pass</td>
+<td>Check Consul/Nomad service checks, app startup time</td>
+</tr>
+<tr>
+<td>Rollout seems stuck at N allocs</td>
+<td><code>max_parallel</code> limits destructive updates;
+<code>stagger</code> delays between batches;
+<code>min_healthy_time</code></td>
+<td><code>update</code> block</td>
+</tr>
+<tr>
+<td><code>progress_deadline</code> ≤ <code>healthy_deadline</code></td>
+<td>Docs: progress deadline <strong>must be greater</strong> than
+healthy deadline when non-zero, otherwise the deployment may fail before
+an alloc hits its deadline</td>
+<td>Fix spec</td>
+</tr>
+<tr>
+<td>Rolled back unexpectedly</td>
+<td><code>auto_revert = true</code> and deployment failed</td>
+<td><code>job history -p</code></td>
+</tr>
+</tbody>
+</table>
+<p>Canary notes: canaries are created <strong>without stopping</strong>
+old allocs; canary deployments <strong>cannot be used with volumes when
+<code>per_alloc = true</code></strong>.</p>
+<hr />
+<h2 id="11-what-to-check-in-the-nomad-ui">11. What to check in the Nomad
+UI</h2>
+<blockquote>
+<p>UI health depends on the API (4646). If the UI doesn&#39;t load, go back
+to §6.1 / §4.</p>
+</blockquote>
+<h3 id="111-jobs--job-detail">11.1 Jobs → Job detail</h3>
+<ul>
+<li><strong>Jobs list</strong> (per <strong>namespace +
+region</strong>): filter by <strong>Type</strong>
+(Batch/Parameterized/Periodic/Service/System), <strong>Status</strong>
+(Pending/Running/Dead), <strong>Datacenter</strong>,
+<strong>Prefix</strong>. Live-updates.</li>
+<li>Row shows name, status, type, priority and a <strong>visual of
+allocation statuses</strong> – a red/orange bar = failures.</li>
+<li><strong>Job overview</strong>: status
+(Healthy/Degraded/Deploying/Recovering/Failed/…, per the CLI→UI status
+mapping in the <code>job status</code> docs). Task-group summaries,
+latest deployment, versions/evaluations views exist in the UI <strong>⚠
+(exact tab names not verified – the fetched UI pages only describe the
+Jobs list, allocation, task and client pages)</strong>.</li>
+<li>Check the <strong>correct namespace and region selectors</strong> at
+the top.</li>
+</ul>
+<h3 id="112-allocation-page">11.2 Allocation page</h3>
+<ul>
+<li><strong>Resource utilisation</strong> time-series (CPU/memory) –
+recorded for your current session.</li>
+<li><strong>Task list</strong> → click task for <strong>Task
+Detail</strong> with <strong>Task Events</strong> (live).</li>
+<li><strong>Rescheduled</strong> icon and links to <strong>previous/next
+allocation</strong> in the reschedule chain.</li>
+<li><strong>Unhealthy driver</strong> banner when the node&#39;s driver for
+that alloc went unhealthy.</li>
+<li><strong>Preempted</strong> information.</li>
+<li>Per-task <strong>logs</strong>, <strong>files</strong> and web
+<strong>exec</strong> are available in the UI <strong>⚠ (not described
+on the fetched UI pages; equivalent CLI: <code>alloc logs</code>,
+<code>alloc fs</code>, <code>alloc exec</code>)</strong>.</li>
+</ul>
+<h3 id="113-clients-nodes">11.3 Clients (nodes)</h3>
+<ul>
+<li><strong>Clients list</strong>: searchable/sortable; shows Node ID,
+name, <strong>state</strong>, address, datacenter, <strong>#
+allocations</strong>. Filter by <strong>Class</strong>,
+<strong>State</strong> (Initializing, Ready, Down, Ineligible,
+Draining), <strong>Datacenter</strong>.</li>
+<li><strong>Client detail</strong>: live resource utilisation graphs;
+<strong>all allocations</strong> on the node (including
+completed/failed/lost until GC, filterable to preempted); <strong>Node
+events</strong>; <strong>Driver status</strong> (detected/healthy);
+<strong>Attributes</strong> (fingerprint + <code>meta</code>);
+<strong>Drain</strong> status/config (drains are <em>started</em> from
+the CLI but <em>monitored</em> in the UI).</li>
+</ul>
+<h3 id="114-servers">11.4 Servers</h3>
+<ul>
+<li><strong>Servers list</strong> (typically 3 or 5): shows each server,
+<strong>leader</strong> flag, status; expand a row for
+<strong>tags</strong>.</li>
+<li>Quickly confirm: expected count, exactly one leader, all
+<code>alive</code>.</li>
+</ul>
+<h3 id="115-ui-shortcut-from-the-cli">11.5 UI shortcut from the CLI</h3>
+<p>Many commands accept <code>-ui</code> (e.g.,
+<code>nomad job status -ui &lt;job&gt;</code>,
+<code>nomad alloc status -ui &lt;id&gt;</code>,
+<code>nomad node status -ui &lt;id&gt;</code>,
+<code>nomad eval status -ui</code>,
+<code>nomad deployment status -ui</code>,
+<code>nomad server members -ui</code>) to open the matching page.</p>
+<h3 id="116-acls-in-the-ui">11.6 ACLs in the UI</h3>
+<p>By default all UI features are read/write for everyone unless
+<strong>ACLs</strong> are enabled. With ACLs, the UI needs a token;
+missing capabilities show up as hidden/disabled actions or &quot;forbidden&quot;
+errors → compare with §4.2.</p>
+<hr />
+<h2 id="12-metrics-to-watch">12. Metrics to watch</h2>
+<p><em>(Only server metrics from the leader are meaningful for
+leader-specific gauges; monitor on <strong>all</strong> servers because
+leadership moves. Missing/0 metrics from non-leaders can be
+ignored.)</em></p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Metric</th>
+<th>Healthy</th>
+<th>Investigate when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raft</td>
+<td><code>nomad.raft.leader.lastContact</code></td>
+<td>well below 500 ms</td>
+<td>trending up / near 500 ms</td>
+</tr>
+<tr>
+<td>Raft</td>
+<td><code>nomad.raft.replication.appendEntries</code></td>
+<td>low</td>
+<td>rising → follower disk / network</td>
+</tr>
+<tr>
+<td>Raft</td>
+<td><code>nomad.raft.fsm.apply</code></td>
+<td>low</td>
+<td>rising → see <code>nomad.nomad.fsm.*</code></td>
+</tr>
+<tr>
+<td>Gossip</td>
+<td><code>member.flap</code>, <code>msg.suspect</code></td>
+<td>~0</td>
+<td>any uptick → CPU / network (Serf)</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td><code>nomad.worker.invoke_scheduler.&lt;type&gt;</code></td>
+<td>stable</td>
+<td>rising → server CPU/mem</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td><code>nomad.broker.total_unacked</code>,
+<code>nomad.broker.total_pending</code></td>
+<td>low</td>
+<td>rising → backlog</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td><code>nomad.blocked_evals.total_blocked</code></td>
+<td>~0</td>
+<td>rising → capacity or impossible job</td>
+</tr>
+<tr>
+<td>Plans</td>
+<td><code>nomad.plan.evaluate</code>, <code>nomad.plan.apply</code>,
+<code>nomad.plan.submit</code>, <code>nomad.plan.queue_depth</code>,
+<code>nomad.plan.wait_for_index</code></td>
+<td>low</td>
+<td><code>wait_for_index</code> near <strong>5 s</strong> → scheduling
+failures/retries</td>
+</tr>
+<tr>
+<td>Plans</td>
+<td><code>nomad.plan.outstanding_apply</code></td>
+<td>≈ 0</td>
+<td>sustained &gt; 0</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>`nomad.client.allocated</td>
+<td>unallocated.{cpu,memory,disk}`</td>
+<td>headroom (≈20 %+ for services)</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td><code>nomad.runtime.num_goroutines</code>,
+<code>heap_objects</code>, <code>alloc_bytes</code></td>
+<td>stable</td>
+<td>uptick (esp. servers)</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>allocation metrics (CPU/memory per task)</td>
+<td>below reservation</td>
+<td>CPU ≥ reserved for user-facing services</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td>job-summary metrics (queued/failed/lost…)</td>
+<td>–</td>
+<td>failed/lost &gt; 0</td>
+</tr>
+</tbody>
+</table>
+<p>Recommended alerting approach (from the docs): export to
+<strong>Prometheus/Datadog</strong>, define alert rules there, route via
+Alertmanager/PagerDuty/Slack; optionally submit <strong>synthetic test
+jobs</strong> to verify end-to-end scheduling.</p>
+<hr />
+<h2 id="13-symptom--likely-cause-lookup-table">13. Symptom → likely
+cause lookup table</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom / message</th>
+<th>Likely cause(s)</th>
+<th>First actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI: connection refused / timeout</td>
+<td>Agent down, wrong <code>NOMAD_ADDR</code>, firewall on 4646, TLS
+mismatch</td>
+<td>Check process, <code>NOMAD_ADDR</code>, certs</td>
+</tr>
+<tr>
+<td><code>No cluster leader</code> / <code>list-peers</code> shows no
+leader</td>
+<td>Quorum lost, partition, resource starvation</td>
+<td>§6.2 → §6.5</td>
+</tr>
+<tr>
+<td>Repeated leader elections</td>
+<td>CPU/disk IOPS/network on servers</td>
+<td>§6.7, host tools
+<code>vmstat</code>/<code>iostat</code>/<code>sar</code></td>
+</tr>
+<tr>
+<td><code>plan for node rejected ... reserved port collision</code>
+repeatedly</td>
+<td>Scheduler vs plan-applier disagreement / bad node</td>
+<td>Find job via eval id; drain node;
+<code>plan_rejection_tracker</code></td>
+</tr>
+<tr>
+<td><code>attempting to apply large raft entry</code></td>
+<td>Huge job spec/dispatch payload</td>
+<td>Shrink job, split groups, download templates</td>
+</tr>
+<tr>
+<td>Nodes flip to <code>down</code> after leader change</td>
+<td><code>failover_heartbeat_ttl</code> window (5 m) / network</td>
+<td>Wait; check connectivity</td>
+</tr>
+<tr>
+<td>Node <code>ineligible</code></td>
+<td>Manual, drain, or plan-rejection tracker</td>
+<td><code>node status</code>, node events</td>
+</tr>
+<tr>
+<td><code>Driver X is not detected</code></td>
+<td>Driver missing/disabled/Docker down</td>
+<td>§7.3</td>
+</tr>
+<tr>
+<td><code>Failed to place all allocations</code></td>
+<td>Constraints / resources / driver / datacenter / node pool /
+quota</td>
+<td><code>job plan</code>, <code>eval status</code> §8.3</td>
+</tr>
+<tr>
+<td>Blocked eval persists</td>
+<td>Not enough capacity or impossible constraints</td>
+<td>Add capacity or fix job</td>
+</tr>
+<tr>
+<td>Alloc <code>failed</code> after N restarts</td>
+<td>Application crash, bad image/command, resource limits</td>
+<td><code>alloc status</code>, <code>alloc logs -stderr</code></td>
+</tr>
+<tr>
+<td><code>404 not found</code> from <code>alloc logs</code></td>
+<td><code>logs.disabled</code> /
+<code>disable_log_collection</code></td>
+<td>Expected – use external logs</td>
+</tr>
+<tr>
+<td><code>alloc exec</code> denied</td>
+<td>Missing <code>alloc-exec</code> (or <code>alloc-node-exec</code>) /
+<code>disable_remote_exec</code></td>
+<td>§4.2</td>
+</tr>
+<tr>
+<td><code>Permission denied</code> anywhere</td>
+<td>ACL token lacks capability, wrong namespace</td>
+<td>§4.2</td>
+</tr>
+<tr>
+<td>Allocs <code>lost</code> after network blip</td>
+<td>Missed heartbeats beyond TTL+grace; no <code>disconnect</code>
+block</td>
+<td>Add <code>disconnect</code>, review heartbeat settings</td>
+</tr>
+<tr>
+<td>Deployment failed (progress deadline)</td>
+<td>No healthy alloc in time</td>
+<td>§10</td>
+</tr>
+<tr>
+<td>Job re-created allocs repeatedly</td>
+<td><code>reschedule unlimited=true</code> with failing task</td>
+<td>Fix root cause; adjust reschedule delay/limits</td>
+</tr>
+<tr>
+<td>UI shows nothing</td>
+<td>Wrong namespace/region or ACL</td>
+<td>Check selectors/token</td>
+</tr>
+<tr>
+<td>Logs missing after node replaced</td>
+<td>Logs are on client ephemeral disk</td>
+<td>Ship logs externally</td>
+</tr>
+<tr>
+<td>Servers using lots of memory</td>
+<td>Many dead jobs/evals/allocs, large jobs</td>
+<td>GC thresholds, <code>nomad system gc</code>, shrink jobs</td>
+</tr>
+<tr>
+<td>Gossip warnings about encryption key</td>
+<td>Different/ignored <code>encrypt</code> key</td>
+<td>Same key on all servers; supplied-late key is ignored</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14-collecting-a-support-bundle">14. Collecting a support
+bundle</h2>
+<h3 id="141-nomad-operator-debug">14.1
+<code>nomad operator debug</code></h3>
+<p>Builds an archive with <strong>cluster configuration/state, server
+and client logs, pprof profiles</strong> (and Consul/Vault
+status/version if configured). Logs/config are <strong>redacted</strong>
+but <em>may still contain sensitive info – review before
+sharing.</em></p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick 5-minute capture of everything (defaults: duration 5m, interval 30s, log-level TRACE)</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator debug</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Targeted capture</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator debug <span class="dt">\</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-duration</span> 10m <span class="at">-interval</span> 30s <span class="dt">\</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-server-id</span> leader,<span class="op">&lt;</span>server2<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-node-id</span> <span class="op">&lt;</span>client-node-prefix<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-log-level</span> DEBUG <span class="dt">\</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">-event-topic</span> <span class="st">&quot;Allocation,Evaluation,Job,Node&quot;</span> <span class="dt">\</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-output</span> ./debug-out          <span class="co"># writes a directory instead of an archive</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Include historical logs</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator debug <span class="at">-log-lookback</span> 2h ...        <span class="co"># systemd/journald (Linux) – excludes -log-file-export</span></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator debug <span class="at">-log-file-export</span> ...        <span class="co"># agent log files (needs file logging configured)</span></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a><span class="co"># During an outage with no leader</span></span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator debug <span class="at">-stale</span> ...</span></code></pre></div>
+<p>Useful flags: <code>-max-nodes</code> (default <strong>10</strong>, 0
+= unlimited), <code>-node-class</code>, <code>-pprof-duration</code>,
+<code>-pprof-interval</code>, <code>-verbose</code>, plus
+<code>-consul-*</code> / <code>-vault-*</code> connection options.</p>
+<p>ACL needs: <code>node:read</code> baseline; <code>agent:read</code>,
+<code>operator:read</code>, <code>list-jobs</code> in all namespaces;
+pprof needs <code>agent:write</code> or
+<code>enable_debug = true</code>.</p>
+<h3 id="142-also-gather-manually">14.2 Also gather manually</h3>
+<div class="sourceCode" id="cb32"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> version</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> server members <span class="at">-verbose</span> <span class="at">-json</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator raft list-peers <span class="at">-stale</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator autopilot health <span class="at">-json</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator autopilot get-config</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> node status <span class="at">-verbose</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job status <span class="at">-verbose</span> <span class="op">&lt;</span>job<span class="op">&gt;</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job inspect <span class="op">&lt;</span>job<span class="op">&gt;</span>                   <span class="co"># full job JSON (also -hcl for the originally submitted HCL, -version N)</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> job history <span class="at">-p</span> <span class="op">&lt;</span>job<span class="op">&gt;</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> eval status <span class="at">-verbose</span> <span class="op">&lt;</span>eval<span class="op">&gt;</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> alloc status <span class="at">-verbose</span> <span class="op">&lt;</span>alloc<span class="op">&gt;</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator metrics <span class="at">-pretty</span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a><span class="ex">nomad</span> operator snapshot save <span class="at">-stale</span> <span class="at">-redact</span> snap.snap     <span class="co"># only if requested</span></span></code></pre></div>
+<p>Plus: <strong>agent config files</strong> (redact secrets),
+<strong>OS/kernel</strong>, <strong>time of incident</strong>, and
+<strong>what changed</strong>.</p>
+<h3 id="143-raising-log-verbosity-safely">14.3 Raising log verbosity
+safely</h3>
+<p>Prefer
+<strong><code>nomad monitor -log-level=DEBUG|TRACE</code></strong>
+(temporary, targeted, no restart) over changing <code>log_level</code>
+in config. Changing <code>log_level</code> in config requires an agent
+restart/reload ⚠.</p>
+<hr />
+<h2 id="15-dos-and-donts">15. Do&#39;s and Don&#39;ts</h2>
+<p><strong>Do</strong></p>
+<ul>
+<li>Run <strong>3 or 5</strong> servers per region on dedicated hosts,
+<strong>separate from clients</strong>.</li>
+<li>Monitor Raft/plan/broker/blocked-eval metrics and alert
+externally.</li>
+<li>Take <strong><code>snapshot save</code></strong> regularly and
+<strong>before</strong> any recovery work; verify the
+<strong>keystore</strong> backup for Nomad &lt; 1.9.</li>
+<li>Use <strong><code>job plan</code></strong> (and
+<code>-check-index</code>) before every submit.</li>
+<li>Use <code>node eligibility -disable</code> <strong>before</strong>
+draining multiple nodes.</li>
+<li>Keep server <strong>clocks in sync</strong> (NTP) – matters for
+<code>stop_on_client_after</code>/replacement races.</li>
+<li>Ship <strong>task and agent logs</strong> to a central system.</li>
+<li>Rebuild a failed server <strong>with the same IP</strong> if
+possible.</li>
+</ul>
+<p><strong>Don&#39;t</strong></p>
+<ul>
+<li>Don&#39;t run a <strong>single server</strong> in production (no fault
+tolerance; data loss if lost).</li>
+<li>Don&#39;t use <code>peers.json</code> unless quorum is truly
+unrecoverable, and never script it to run periodically.</li>
+<li>Don&#39;t delete <strong><code>raft/peers.info</code></strong>.</li>
+<li>Don&#39;t <code>force-leave</code> a server that&#39;s still alive (it will
+rejoin).</li>
+<li>Don&#39;t set <code>reschedule unlimited=true</code> with tiny delays
+when the failure is deterministic.</li>
+<li>Don&#39;t rely on <code>nomad system gc</code> as routine maintenance –
+tune GC thresholds.</li>
+<li>Don&#39;t use <code>-tls-skip-verify</code> /
+<code>NOMAD_SKIP_VERIFY</code> outside a lab.</li>
+<li>Don&#39;t share debug bundles / snapshots without reviewing/redacting
+them.</li>
+</ul>
+<hr />
+<h2 id="16-sources">16. Sources</h2>
+<p>All from <code>developer.hashicorp.com/nomad</code> (official
+HashiCorp documentation):</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monitor Nomad (metrics, Raft, scheduling, plan rejection)</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/monitor">https://developer.hashicorp.com/nomad/docs/monitor</a></td>
+</tr>
+<tr>
+<td>Inspect cluster in UI</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/monitor/inspect-cluster">https://developer.hashicorp.com/nomad/docs/monitor/inspect-cluster</a></td>
+</tr>
+<tr>
+<td>Inspect workloads in UI</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/monitor/inspect-workloads">https://developer.hashicorp.com/nomad/docs/monitor/inspect-workloads</a></td>
+</tr>
+<tr>
+<td>Event stream</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/monitor/event-stream">https://developer.hashicorp.com/nomad/docs/monitor/event-stream</a></td>
+</tr>
+<tr>
+<td>Metrics reference</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/reference/metrics">https://developer.hashicorp.com/nomad/docs/reference/metrics</a></td>
+</tr>
+<tr>
+<td>Outage recovery</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/manage/outage-recovery">https://developer.hashicorp.com/nomad/docs/manage/outage-recovery</a></td>
+</tr>
+<tr>
+<td>Consensus (Raft) architecture</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/architecture/cluster/consensus">https://developer.hashicorp.com/nomad/docs/architecture/cluster/consensus</a></td>
+</tr>
+<tr>
+<td>How scheduling works</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/concepts/scheduling/how-scheduling-works">https://developer.hashicorp.com/nomad/docs/concepts/scheduling/how-scheduling-works</a></td>
+</tr>
+<tr>
+<td>Job spec – <code>restart</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/job-specification/restart">https://developer.hashicorp.com/nomad/docs/job-specification/restart</a></td>
+</tr>
+<tr>
+<td>Job spec – <code>reschedule</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/job-specification/reschedule">https://developer.hashicorp.com/nomad/docs/job-specification/reschedule</a></td>
+</tr>
+<tr>
+<td>Job spec – <code>disconnect</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/job-specification/disconnect">https://developer.hashicorp.com/nomad/docs/job-specification/disconnect</a></td>
+</tr>
+<tr>
+<td>Job spec – <code>update</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/job-specification/update">https://developer.hashicorp.com/nomad/docs/job-specification/update</a></td>
+</tr>
+<tr>
+<td>Job spec – <code>logs</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/job-specification/logs">https://developer.hashicorp.com/nomad/docs/job-specification/logs</a></td>
+</tr>
+<tr>
+<td>Server configuration</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/configuration/server">https://developer.hashicorp.com/nomad/docs/configuration/server</a></td>
+</tr>
+<tr>
+<td>Agent configuration</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/configuration">https://developer.hashicorp.com/nomad/docs/configuration</a></td>
+</tr>
+<tr>
+<td>Docker task driver</td>
+<td><a href="https://developer.hashicorp.com/nomad/docs/deploy/task-driver/docker">https://developer.hashicorp.com/nomad/docs/deploy/task-driver/docker</a></td>
+</tr>
+<tr>
+<td>Agent HTTP API</td>
+<td><a href="https://developer.hashicorp.com/nomad/api-docs/agent">https://developer.hashicorp.com/nomad/api-docs/agent</a></td>
+</tr>
+<tr>
+<td>CLI: <code>operator debug</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/operator/debug">https://developer.hashicorp.com/nomad/commands/operator/debug</a></td>
+</tr>
+<tr>
+<td>CLI: <code>monitor</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/monitor">https://developer.hashicorp.com/nomad/commands/monitor</a></td>
+</tr>
+<tr>
+<td>CLI: <code>agent-info</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/agent-info">https://developer.hashicorp.com/nomad/commands/agent-info</a></td>
+</tr>
+<tr>
+<td>CLI: <code>operator metrics</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/operator/metrics">https://developer.hashicorp.com/nomad/commands/operator/metrics</a></td>
+</tr>
+<tr>
+<td>CLI: <code>operator raft list-peers</code> /
+<code>remove-peer</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/operator/raft/list-peers">https://developer.hashicorp.com/nomad/commands/operator/raft/list-peers</a></td>
+</tr>
+<tr>
+<td>CLI: <code>operator autopilot health</code> /
+<code>get-config</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/operator/autopilot/health">https://developer.hashicorp.com/nomad/commands/operator/autopilot/health</a></td>
+</tr>
+<tr>
+<td>CLI: <code>operator snapshot save</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/operator/snapshot/save">https://developer.hashicorp.com/nomad/commands/operator/snapshot/save</a></td>
+</tr>
+<tr>
+<td>CLI: <code>server members</code> / <code>force-leave</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/server/members">https://developer.hashicorp.com/nomad/commands/server/members</a></td>
+</tr>
+<tr>
+<td>CLI: <code>node status</code> / <code>eligibility</code> /
+<code>drain</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/node/status">https://developer.hashicorp.com/nomad/commands/node/status</a></td>
+</tr>
+<tr>
+<td>CLI: <code>job status</code> / <code>plan</code> / <code>eval</code>
+/ <code>history</code> / <code>revert</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/job/status">https://developer.hashicorp.com/nomad/commands/job/status</a></td>
+</tr>
+<tr>
+<td>CLI: <code>eval status</code> / <code>eval list</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/eval/status">https://developer.hashicorp.com/nomad/commands/eval/status</a></td>
+</tr>
+<tr>
+<td>CLI: <code>alloc status</code> / <code>logs</code> / <code>fs</code>
+/ <code>exec</code> / <code>restart</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/alloc/status">https://developer.hashicorp.com/nomad/commands/alloc/status</a></td>
+</tr>
+<tr>
+<td>CLI: <code>deployment status</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/deployment/status">https://developer.hashicorp.com/nomad/commands/deployment/status</a></td>
+</tr>
+<tr>
+<td>CLI: <code>system gc</code></td>
+<td><a href="https://developer.hashicorp.com/nomad/commands/system/gc">https://developer.hashicorp.com/nomad/commands/system/gc</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="items-that-need-version-specific-validation-">Items that need
+version-specific validation (⚠)</h3>
+<ul>
+<li>Exact <strong>task event type</strong> strings and OOM wording.</li>
+<li><code>journalctl</code>-based log access (systemd-specific, not a
+Nomad doc item).</li>
+<li><code>nomad deployment resume</code> – not individually verified
+(promote/fail/pause <strong>were</strong> verified); confirm in the CLI
+reference for your version.</li>
+<li>Whether changing <code>log_level</code> needs restart vs reload in
+your version.</li>
+<li>Exact on-disk layout beneath each task dir (<code>local/</code>,
+<code>secrets/</code>, <code>alloc/</code> are confirmed via
+<code>NOMAD_TASK_DIR</code>, <code>NOMAD_SECRETS_DIR</code>,
+<code>NOMAD_ALLOC_DIR</code>; sub-paths for your driver may
+differ).</li>
+</ul>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:false});
+document.querySelectorAll('pre.mermaid').forEach(p=>{p.textContent=p.textContent;});
+await mermaid.run({querySelector:'pre.mermaid'});
+</script>
+</body>
+</html>

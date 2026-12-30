@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nomad Troubleshooting Cheatsheet</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.6;color:#1f2328;max-width:1100px;margin:0 auto;padding:24px}
+h1,h2,h3,h4{line-height:1.25}
+h2{border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-top:2em}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px;overflow-x:auto}
+pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid #e5e7eb;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f7f8fa}
+blockquote{border-left:4px solid #3b82d4;margin:1em 0;padding:2px 14px;color:#57606a;background:#f7f8fa}
+nav#TOC{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px 16px;margin-bottom:2em}
+nav#TOC ul{padding-left:18px}
+a{color:#3b82d4}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Nomad Troubleshooting Cheatsheet</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#nomad-troubleshooting--command-cheatsheet" id="toc-nomad-troubleshooting--command-cheatsheet">Nomad Troubleshooting
+– Command Cheatsheet</a>
+<ul>
+<li><a href="#0-environment" id="toc-0-environment">0.
+Environment</a></li>
+<li><a href="#1-cluster--servers" id="toc-1-cluster--servers">1. Cluster
+/ servers</a></li>
+<li><a href="#2-nodes-clients" id="toc-2-nodes-clients">2. Nodes
+(clients)</a></li>
+<li><a href="#3-jobs--evaluations" id="toc-3-jobs--evaluations">3. Jobs
+&amp; evaluations</a></li>
+<li><a href="#4-allocations--tasks" id="toc-4-allocations--tasks">4.
+Allocations &amp; tasks</a></li>
+<li><a href="#5-deployments" id="toc-5-deployments">5.
+Deployments</a></li>
+<li><a href="#6-event-stream" id="toc-6-event-stream">6. Event
+stream</a></li>
+<li><a href="#7-handy--ui-flag" id="toc-7-handy--ui-flag">7. Handy
+<code>-ui</code> flag</a></li>
+<li><a href="#8-quick-decision-map" id="toc-8-quick-decision-map">8.
+Quick decision map</a></li>
+<li><a href="#9-key-defaults-to-remember" id="toc-9-key-defaults-to-remember">9. Key defaults to remember</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="nomad-troubleshooting--command-cheatsheet">Nomad Troubleshooting
+– Command Cheatsheet</h1>
+<p>Companion to <a href="./Nomad_Troubleshooting_Guide.md"><code>Nomad_Troubleshooting_Guide.md</code></a>.
+All commands are from the official docs
+(<code>developer.hashicorp.com/nomad/commands</code>).
+<code>-stale</code> lets a command read from a non-leader when the
+cluster has <strong>no leader</strong>.</p>
+<h2 id="0-environment">0. Environment</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_ADDR</span><span class="op">=</span>https://<span class="op">&lt;</span>host<span class="op">&gt;</span>:4646 NOMAD_TOKEN=<span class="op">&lt;</span>secret-id<span class="op">&gt;</span> NOMAD_NAMESPACE=default NOMAD_REGION=global</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NOMAD_CACERT</span><span class="op">=&lt;</span>ca.pem<span class="op">&gt;</span> NOMAD_CLIENT_CERT=<span class="op">&lt;</span>crt<span class="op">&gt;</span> NOMAD_CLIENT_KEY=<span class="op">&lt;</span>key<span class="op">&gt;</span></span></code></pre></div>
+<h2 id="1-cluster--servers">1. Cluster / servers</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Members + leader</td>
+<td><code>nomad server members [-verbose] [-json]</code></td>
+</tr>
+<tr>
+<td>Raft peers</td>
+<td><code>nomad operator raft list-peers [-stale]</code></td>
+</tr>
+<tr>
+<td>Autopilot health</td>
+<td><code>nomad operator autopilot health</code></td>
+</tr>
+<tr>
+<td>Autopilot config</td>
+<td><code>nomad operator autopilot get-config</code></td>
+</tr>
+<tr>
+<td>Agent raft/serf/runtime/client stats</td>
+<td><code>nomad agent-info</code></td>
+</tr>
+<tr>
+<td>Stream agent logs</td>
+<td><code>nomad monitor -log-level=DEBUG [-server-id leader|&lt;name&gt;] [-node-id &lt;id&gt;] [-json]</code></td>
+</tr>
+<tr>
+<td>Remove failed member</td>
+<td><code>nomad server force-leave [-prune] &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Remove stale raft peer</td>
+<td><code>nomad operator raft remove-peer -peer-id=&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td>Rejoin</td>
+<td><code>nomad server join &lt;addr:4648&gt;</code></td>
+</tr>
+<tr>
+<td>Backup</td>
+<td><code>nomad operator snapshot save [-stale] [-redact] file.snap</code></td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td><code>nomad operator metrics -pretty</code> (or
+<code>-format prometheus</code>)</td>
+</tr>
+<tr>
+<td>Force GC</td>
+<td><code>nomad system gc</code> (management token; prefer tuning
+thresholds)</td>
+</tr>
+<tr>
+<td>Support bundle</td>
+<td><code>nomad operator debug -duration 5m -interval 30s -server-id all -node-id all [-stale] [-event-topic ...]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outage recovery (quorum permanently lost):</strong> stop all
+servers → write identical <code>&lt;data_dir&gt;/raft/peers.json</code>
+(<code>id</code>, <code>address=ip:4647</code>, <code>non_voter</code>)
+on survivors → start servers → expect
+<code>found peers.json file, recovering Raft configuration...</code> and
+<code>cluster leadership acquired</code> → verify with
+<code>list-peers</code>. Never delete <code>raft/peers.info</code>.</p>
+<h2 id="2-nodes-clients">2. Nodes (clients)</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List nodes</td>
+<td><code>nomad node status [-verbose] [-allocs] [-os]</code></td>
+</tr>
+<tr>
+<td>One node (drivers, events, resources)</td>
+<td><code>nomad node status [-stats] &lt;node&gt;</code> /
+<code>-self</code></td>
+</tr>
+<tr>
+<td>Stop new placements</td>
+<td><code>nomad node eligibility -disable &lt;node&gt;</code></td>
+</tr>
+<tr>
+<td>Re-enable</td>
+<td><code>nomad node eligibility -enable &lt;node&gt;</code></td>
+</tr>
+<tr>
+<td>Drain</td>
+<td><code>nomad node drain -enable [-deadline 1h] &lt;node&gt;</code>;
+cancel: <code>-disable</code>; watch: <code>-monitor</code></td>
+</tr>
+<tr>
+<td>Client logs</td>
+<td><code>nomad monitor -node-id &lt;id&gt; -log-level=DEBUG</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-jobs--evaluations">3. Jobs &amp; evaluations</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validate spec</td>
+<td><code>nomad job validate f.hcl</code></td>
+</tr>
+<tr>
+<td>Dry-run scheduler</td>
+<td><code>nomad job plan f.hcl</code> (exit 0 none, 1 changes, 255
+error)</td>
+</tr>
+<tr>
+<td>Safe submit</td>
+<td><code>nomad job run -check-index &lt;idx&gt; f.hcl</code></td>
+</tr>
+<tr>
+<td>Job overview</td>
+<td><code>nomad job status [-evals] [-all-allocs] [-verbose] &lt;job&gt;</code></td>
+</tr>
+<tr>
+<td>Submitted spec</td>
+<td><code>nomad job inspect [-hcl] [-version N] &lt;job&gt;</code></td>
+</tr>
+<tr>
+<td>Versions / diffs</td>
+<td><code>nomad job history -p &lt;job&gt;</code></td>
+</tr>
+<tr>
+<td>Roll back</td>
+<td><code>nomad job revert &lt;job&gt; &lt;version|tag&gt;</code></td>
+</tr>
+<tr>
+<td>Force re-eval</td>
+<td><code>nomad job eval [-force-reschedule] [-detach] &lt;job&gt;</code></td>
+</tr>
+<tr>
+<td>List evals</td>
+<td><code>nomad eval list [-job &lt;job&gt;] [-status blocked]</code></td>
+</tr>
+<tr>
+<td>Why not placed</td>
+<td><code>nomad eval status [-verbose] [-monitor] &lt;eval&gt;</code> →
+<strong>Failed Placements</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-allocations--tasks">4. Allocations &amp; tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status + task events</td>
+<td><code>nomad alloc status [-verbose] &lt;alloc&gt;</code></td>
+</tr>
+<tr>
+<td>Logs</td>
+<td><code>nomad alloc logs [-stderr] [-f] [-tail -n 100] [-job &lt;job&gt;] &lt;alloc&gt; &lt;task&gt;</code></td>
+</tr>
+<tr>
+<td>Browse files</td>
+<td><code>nomad alloc fs &lt;alloc&gt; &lt;path&gt;</code>
+(<code>-job</code>, <code>-tail</code>, <code>-stat</code>)</td>
+</tr>
+<tr>
+<td>Shell / command</td>
+<td><code>nomad alloc exec -task &lt;task&gt; &lt;alloc&gt; /bin/sh</code></td>
+</tr>
+<tr>
+<td>Restart</td>
+<td><code>nomad alloc restart [-task &lt;t&gt;] [-all-tasks] &lt;alloc&gt;</code></td>
+</tr>
+<tr>
+<td>Signal</td>
+<td><code>nomad alloc signal [-s SIG] [-task &lt;t&gt;] &lt;alloc&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-deployments">5. Deployments</h2>
+<p><code>nomad deployment status [-monitor] [-verbose] &lt;id&gt;</code>
+· <code>nomad deployment promote &lt;id&gt;</code> ·
+<code>nomad deployment fail &lt;id&gt;</code> ·
+<code>nomad deployment pause &lt;id&gt;</code></p>
+<h2 id="6-event-stream">6. Event stream</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-N</span> <span class="at">-G</span> <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Job:&lt;job&gt;&quot;</span> <span class="at">--data-urlencode</span> <span class="st">&quot;topic=Node:&lt;id&gt;&quot;</span> <span class="va">$NOMAD_ADDR</span>/v1/event/stream</span></code></pre></div>
+<h2 id="7-handy--ui-flag">7. Handy <code>-ui</code> flag</h2>
+<p><code>nomad job|alloc|node|eval|deployment status -ui &lt;id&gt;</code>
+and <code>nomad server members -ui</code> open the matching UI page.</p>
+<h2 id="8-quick-decision-map">8. Quick decision map</h2>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Go to guide section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No leader / elections / quorum loss</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Nodes down / ineligible / driver unhealthy</td>
+<td>§7</td>
+</tr>
+<tr>
+<td><code>Failed to place all allocations</code> / blocked eval</td>
+<td>§8.3</td>
+</tr>
+<tr>
+<td>Alloc failed / restarting / lost</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>Deployment stuck or failed</td>
+<td>§10</td>
+</tr>
+<tr>
+<td>Permission denied</td>
+<td>§4.2 (ACL table)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-key-defaults-to-remember">9. Key defaults to remember</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ports</td>
+<td>HTTP 4646 · RPC 4647 · Serf 4648 (TCP+UDP)</td>
+</tr>
+<tr>
+<td><code>heartbeat_grace</code> / <code>min_heartbeat_ttl</code> /
+<code>failover_heartbeat_ttl</code></td>
+<td>10s / 10s / 5m</td>
+</tr>
+<tr>
+<td><code>restart</code> (service/system)</td>
+<td>2 attempts / 30m / 15s delay / mode <code>fail</code></td>
+</tr>
+<tr>
+<td><code>restart</code> (batch)</td>
+<td>3 attempts / 24h / 15s / <code>fail</code></td>
+</tr>
+<tr>
+<td><code>reschedule</code> (service)</td>
+<td>unlimited, 30s exponential, max 1h</td>
+</tr>
+<tr>
+<td><code>reschedule</code> (batch)</td>
+<td>1 attempt / 24h / 5s constant</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td><code>max_parallel=1</code>, <code>min_healthy_time=10s</code>,
+<code>healthy_deadline=5m</code>,
+<code>progress_deadline=10m</code></td>
+</tr>
+<tr>
+<td>Task logs</td>
+<td>10 files × 10 MB per stream</td>
+</tr>
+<tr>
+<td>GC thresholds</td>
+<td>job 4h · eval 1h · batch eval 24h · node 24h · deployment 1h</td>
+</tr>
+<tr>
+<td>Drain deadline</td>
+<td>1h</td>
+</tr>
+<tr>
+<td><code>operator debug</code></td>
+<td>duration 5m · interval 30s · log-level TRACE · max-nodes 10</td>
+</tr>
+</tbody>
+</table>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:false});
+document.querySelectorAll('pre.mermaid').forEach(p=>{p.textContent=p.textContent;});
+await mermaid.run({querySelector:'pre.mermaid'});
+</script>
+</body>
+</html>
